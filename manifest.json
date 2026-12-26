@@ -43,13 +43,22 @@
       "dependencies": [
         "unslop"
       ],
-      "note": "Optional reference only (not a pipeline stage). Upstream sets disable-model-invocation: true, so OpenCode hides it from the model unless the user loads it explicitly. Its principle-* and sibling skills (architect, arena, figure-it-out, etc.) are not synced; do not fabricate them.",
+      "exclude": [
+        "scripts",
+        "references/bugbot-triage.md",
+        "playbooks/babysit.md",
+        "playbooks/eval.md",
+        "playbooks/session-pickup.md",
+        "playbooks/shipping.md",
+        "playbooks/worktree-cleanup.md"
+      ],
+      "note": "Optional reference only (not a pipeline stage). Upstream sets disable-model-invocation: true, so OpenCode hides it from the model unless the user loads it explicitly. Its principle-* and sibling skills (architect, arena, figure-it-out, etc.) are not synced; do not fabricate them. Cursor-only tooling excluded: scripts/ (bun watch-pr CLI), references/bugbot-triage.md, and the 5 playbooks that drive them.",
       "lock": {
         "commit_sha": "3f7f415a493a0d5d42c8a178469f0146e8e7f6a1",
-        "synced_at": "2026-12-26T06:34:57Z",
-        "files": 41,
+        "synced_at": "2026-12-26T07:48:59Z",
+        "files": 19,
         "entrypoint_sha256": "7aa026dc1fad7db0ea1ff39171e6b768ee99d03a7f46d0b9cd38973511251d81",
-        "tree_sha256": "03947bec67bf6a7b061f954dff6e41380090f6c8d85aab301ea097e540688ddf"
+        "tree_sha256": "d4ef9bb882532f10d34302947b6b36825ca9573daa0312e9f81c3745a9b9b8f8"
       }
     },
     {

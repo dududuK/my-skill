@@ -29,7 +29,7 @@ Windows PowerShell 见下方「本地初始化」。**只有维护上游清单�
 | --- | --- | --- | --- |
 | `grilling` | `mattpocock/skills@main` | `skills/productivity/grilling` | `skills/grilling/SKILL.md` |
 | `tdd` | `mattpocock/skills@main` | `skills/engineering/tdd` | `skills/tdd/SKILL.md` |
-| `poteto-mode`（可选参考手册） | `cursor/plugins@main` | `pstack/skills/poteto-mode` | `skills/poteto-mode/SKILL.md`（`disable-model-invocation: true`，需 `@poteto-mode` 显式加载） |
+| `poteto-mode`（可选参考手册） | `cursor/plugins@main` | `pstack/skills/poteto-mode` | `skills/poteto-mode/SKILL.md` + `worker.md` + 17 个 playbook（19 文件；`disable-model-invocation: true`，需 `@poteto-mode` 显式加载；Cursor 专属 `scripts/` 与 5 个 PR 机器人 playbook 已 `exclude`） |
 | `unslop`（可选文本清理） | `cursor/plugins@main` | `pstack/skills/unslop` | `skills/unslop/SKILL.md`（需 `@unslop` 显式加载） |
 | `diagnosing-bugs` | `mattpocock/skills@main` | `skills/engineering/diagnosing-bugs` | `skills/diagnosing-bugs/SKILL.md` |
 | `architecture-decision-records` | `wshobson/agents@main` | `plugins/documentation-generation/skills/architecture-decision-records` | `skills/architecture-decision-records/SKILL.md` |
@@ -49,7 +49,8 @@ Windows PowerShell 见下方「本地初始化」。**只有维护上游清单�
 ├── docs/decisions/
 │   ├── 0001-upstream-path-and-adapter.md   # 上游路径核定与 SKILL.md 适配决策
 │   ├── 0002-closed-loop-skill-selection.md # 小白闭环选型的取舍
-│   └── 0003-first-principles-review.md     # 验证命令 / 排错 / poteto 降级的取舍
+│   ├── 0003-first-principles-review.md     # 验证命令 / 排错 / poteto 降级的取舍
+│   └── 0004-poteto-mode-trim.md            # 剔除 poteto-mode 的 Cursor 专属载荷
 ├── scripts/sync_skills.py                  # 单文件、仅 Python 标准库
 ├── templates/opencode/
 │   ├── AGENTS.md                           # 五阶段闸门 + 本地 ADR 规范
@@ -73,7 +74,7 @@ Windows PowerShell 见下方「本地初始化」。**只有维护上游清单�
 - `local_path`：本地输出目录，必须位于仓库根内。
 - `entrypoint.mode`：`upstream`（上游必须存在 `source`，即 `SKILL.md`）或 `adapt-command`（上游命令文件缺失即报错，存在则确定性生成 `SKILL.md`）。
 - `dependencies` / `dependency_of`：声明强依赖关系；`--skill <id>` 自动连带同步依赖。
-- `exclude`：可选，按文件精确路径或目录前缀剔除上游平台元数据（如 `.claude-plugin`、`agents/openai.yaml`、`commands`）；`SKILL.md` 不可被剔除，`adapt-command` 的源仍会被读取用于生成 `SKILL.md` 后再剔除。
+- `exclude`：可选，按文件精确路径或目录前缀剔除不适用内容（上游平台元数据，或对 OpenCode 无用的 Cursor 专属载荷，如 `.claude-plugin`、`agents/openai.yaml`、`commands`、`poteto-mode` 的 `scripts` 与 PR 机器人 playbook）；`SKILL.md` 不可被剔除，`adapt-command` 的源仍会被读取用于生成 `SKILL.md` 后再剔除。
 - `lock`：同步后写入 `commit_sha`、`synced_at`、`files`、`entrypoint_sha256`、`tree_sha256`。
 
 脚本只写 `manifest.json` 的 `lock`、`skills/` 下声明的目标目录以及 `SYNC_REPORT.md`。所有上游内容先在内存中完成下载与校验，任何 404 / 缺 `SKILL.md` / 校验失败都会非零退出且不触碰现有文件。
@@ -154,7 +155,7 @@ Copy-Item -Recurse -Force "templates\opencode\docs\*" "<your-project>\docs\"
 ## 首次跑通验收检查项
 
 - [ ] `python scripts/sync_skills.py` 退出码为 0，七个 skill 均输出 `added` / `updated`。
-- [ ] `skills/grilling/SKILL.md`、`skills/tdd/SKILL.md`、`skills/diagnosing-bugs/SKILL.md`、`skills/architecture-decision-records/SKILL.md`、`skills/code-refactoring/SKILL.md` 均存在且非空；`skills/tdd/` 含 `tests.md`、`mocking.md`，`skills/architecture-decision-records/` 含 `references/`，可选参考 `poteto-mode`、`unslop` 已落盘。
+- [ ] `skills/grilling/SKILL.md`、`skills/tdd/SKILL.md`、`skills/diagnosing-bugs/SKILL.md`、`skills/architecture-decision-records/SKILL.md`、`skills/code-refactoring/SKILL.md` 均存在且非空；`skills/tdd/` 含 `tests.md`、`mocking.md`，`skills/architecture-decision-records/` 含 `references/`；可选参考 `poteto-mode`（19 文件，无 `scripts/`）与 `unslop` 已落盘。
 - [ ] `manifest.json` 每个条目的 `lock` 均含 40 位 `commit_sha` 与 `entrypoint_sha256`、`tree_sha256`。
 - [ ] `SYNC_REPORT.md` 列出全部条目的 commit、文件数与摘要；Step Summary 在 Actions 页面可见。
 - [ ] 再次运行 `python scripts/sync_skills.py` 输出 `changed=0`；`--check` 退出码为 0。
