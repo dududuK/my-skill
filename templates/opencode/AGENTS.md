@@ -6,12 +6,13 @@
 ## 记忆策略（本地优先）
 
 **不接入付费 Hindsight，不引入任何外部记忆服务，不在仓库中部署记忆后端。**
-项目决策一律以 ADR 文件沉淀在**项目本地** `docs/decisions/`：
+项目决策一律以 ADR 文件沉淀在**项目本地** `docs/decisions/`，并靠「常驻索引」保证会被想起：
 
 - 文件名：`NNNN-<kebab-case-title>.md`（如 `0002-use-local-adr.md`），编号递增不复用。
-- 内容：Context / Decision / Consequences / Verification 四段，写清「为什么」与「如何验证」。
-- 时机：阶段 4 必须落盘；后续阶段若推翻先前决策，新增 ADR 而不是改写历史。
-- 模板见 `docs/decisions/README.md`。
+- 每条 ADR 必须带 frontmatter：`id` / `title` / `status`（proposed|accepted|superseded|rejected）/ `date` / `tags`；正文含 Context / Decision / Consequences / Verification 四段。模板见 `docs/decisions/README.md`。
+- 运行 `python scripts/adr_index.py` 生成 `docs/decisions/INDEX.md`（勿手改）；项目的 `opencode.json` 已通过 `instructions: ["docs/decisions/INDEX.md"]` 把索引注入每轮上下文。
+- 动手改代码或做架构取舍前，先看 `docs/decisions/INDEX.md`：命中主题就打开对应 ADR 全文；正文记不清时用 `python scripts/adr_index.py search <关键词>` 检索。
+- 时机：阶段 4 必须落盘并重跑 `adr_index.py`；后续推翻旧决策时新增 ADR，旧 ADR 标 `status: superseded` + `superseded_by: NNNN`，不改写历史。
 
 ## 验证命令（硬闸门）
 
@@ -27,10 +28,10 @@
 | 阶段 | 使用 Skill / 工具 | 输入 | 退出条件（闸门） |
 | --- | --- | --- | --- |
 | 1. 澄清 | `grilling` | 目标、约束、模糊需求 | 设计树 frontier 为空，关键决策已由用户确认，无静默假设 |
-| 2. 规格 | 本地规格模板 `docs/specs/README.md`（无 CLI） | 阶段 1 的确认结论 | `docs/specs/<模块>/spec.md` 落盘，每条 Requirement 都有 GIVEN/WHEN/THEN Scenario |
+| 2. 规格 | `docs/changes/` 模板 + `scripts/spec_archive.py`（无 CLI） | 阶段 1 的确认结论 | `docs/changes/<name>/` 三件套落盘，`python scripts/spec_archive.py check` 退出码 0；每条 Requirement 都有 GIVEN/WHEN/THEN Scenario |
 | 3. 开发验证 | `tdd`（测试闭环）+ `diagnosing-bugs`（排障）；`unslop` 仅作可选文本清理 | 阶段 2 的规格与验证命令 | 最小变更实现完成；项目 `## 验证命令` 原样执行全绿并贴出真实输出 |
-| 4. 决策沉淀 | `architecture-decision-records` + 本地 `docs/decisions/` | 阶段 1–3 的关键取舍 | 新增或更新 ADR，记录背景、决策、后果与验证方式 |
-| 5. 行为等价瘦身 | `code-refactoring` | 阶段 3 的可运行代码与验证结果 | 删除冗余/抽象/死代码后，原有行为与验证结果完全等价 |
+| 4. 决策沉淀 | `architecture-decision-records` + `docs/decisions/` + `scripts/adr_index.py` | 阶段 1–3 的关键取舍 | 新增或更新 ADR（含 frontmatter），`python scripts/adr_index.py --check` 退出码 0 |
+| 5. 行为等价瘦身 | `code-refactoring` | 阶段 3 的可运行代码与验证结果 | 删除冗余/抽象/死代码后，原有行为与验证结果完全等价；`python scripts/spec_archive.py archive <name>` 合并 delta 并归档，`check --strict` 退出码 0 |
 
 ### 阶段 1：`grilling` 澄清
 
@@ -38,13 +39,14 @@
 - 环境事实自己查（文件系统、工具、代码），只把**决策**交给用户；关键取舍不能靠「都行」蒙混过关。
 - 禁止在 frontier 为空、用户确认达成共识前写实现代码。
 
-### 阶段 2：本地规格（`docs/specs/`）
+### 阶段 2：规格增量（`docs/changes/`）
 
-- 照 `docs/specs/README.md` 模板，在**目标项目**的 `docs/specs/<模块>/spec.md` 落盘，记录 what / why / scope / 不做什么 / Requirements + Scenario。
-- 借用 OpenSpec 的 Requirement / Scenario 写法，不安装 `openspec` CLI，也不建 `openspec/` 目录。
-- 每条 Scenario 写成 GIVEN / WHEN / THEN，供阶段 3 用 `tdd` 逐条转成测试。
-- 明确「不做什么」，防止阶段 3 扩大范围。
-- 在 spec 的 `## 验证命令` 写明本模块的验证方式；若项目根 `## 验证命令` 尚未建立，阶段 2 不通过。
+- 不再直接编辑 `docs/specs/<模块>/spec.md`。每次需求新建 `docs/changes/<change-name>/`：`proposal.md`（为什么改 / 范围 / 不做什么 / 验证命令）、`delta.md`（frontmatter `module:` + `## ADDED / MODIFIED / REMOVED Requirements`）、`tasks.md`（实施清单）。模板见 `docs/changes/README.md`。
+- `delta.md` 每条 Requirement 至少一个 GIVEN / WHEN / THEN Scenario，供阶段 3 用 `tdd` 逐条转成测试；`ADDED` 用新名字，`MODIFIED` / `REMOVED` 必须命中 `docs/specs/` 里现存的名字。
+- 明确「不做什么」写进 `proposal.md`，防止阶段 3 扩大范围。
+- 在 `proposal.md` 的 `## 验证命令` 写明本模块的验证方式；若项目根 `## 验证命令` 尚未建立，阶段 2 不通过。
+- 退出条件：三件套就位且 `python scripts/spec_archive.py check` 退出码 0（语法与一致性通过；此时允许 change 未归档）。
+- 规格的「累积」靠归档完成：阶段 3 验证全绿后（或交付前）执行 `python scripts/spec_archive.py archive <change-name>`，脚本才把 delta 合并进 `docs/specs/<模块>/spec.md` 并移入 `docs/changes/archive/`；校验失败会非零退出且不写任何文件。
 
 ### 阶段 3：`tdd` 开发验证（`diagnosing-bugs` 排障）
 
@@ -57,23 +59,27 @@
 
 ### 阶段 4：本地 ADR 沉淀
 
-- 用 `architecture-decision-records` 判断哪些取舍值得记录、如何写清 Context / Decision / Consequences，再按 `docs/decisions/README.md` 模板在**目标项目**的 `docs/decisions/` 落盘。
-- 记录阶段 1–3 中影响长期维护的决策；后续推翻旧决策时新增 ADR，不改写历史。
+- 用 `architecture-decision-records` 判断哪些取舍值得记录、如何写清 Context / Decision / Consequences，再按 `docs/decisions/README.md` 模板在**目标项目**的 `docs/decisions/` 落盘（含 frontmatter：`id` / `title` / `status` / `date` / `tags`）。
+- 落盘后运行 `python scripts/adr_index.py` 重建 `docs/decisions/INDEX.md`（索引常驻上下文）；交付前用 `python scripts/adr_index.py --check` 确认索引不过期。
+- 记录阶段 1–3 中影响长期维护的决策；后续推翻旧决策时新增 ADR，旧 ADR 标 `status: superseded` + `superseded_by: NNNN`，不改写历史。
 - 禁止把决策写入外部记忆服务、付费知识库或 Skill 目录内；Skill 目录由上游同步覆盖，不可手改。
+- 动手前若涉及 `docs/decisions/INDEX.md` 里已有的主题，先打开对应 ADR 再决策，避免重复踩坑或与既有决策矛盾。
 
 ### 阶段 5：`code-refactoring` 行为等价瘦身
 
 - 仅在阶段 3 验证全绿后**单独触发** `code-refactoring`；文本清理只在用户显式 `@unslop` 时进行，不在此处连跑。
 - 使用 `code-refactoring` 检查代码异味、重复、过度设计与死代码。
 - 只做行为等价的删减与整理；每轮删减后重跑 `## 验证命令`，确认行为不变。
-- 若瘦身需要改变外部可观察行为，退回阶段 2 更新规格并新增 ADR。
+- 瘦身与验证全绿后收口规格：`python scripts/spec_archive.py archive <change-name>` 合并 delta、归档提案，再跑 `python scripts/spec_archive.py check --strict` 确认没有未归档 change。
+- 若瘦身需要改变外部可观察行为，退回阶段 2 新建 change 更新规格并新增 ADR（不手改已归档的规格/历史）。
 
 ### 交付前自检（全绿才收工）
 
 1. 规格中每条验收标准都有对应测试或可复现命令；`## 验证命令` 已原样执行并通过，最后一次输出已贴出。
-2. 关键取舍已写入 `docs/decisions/`，无外部记忆服务依赖。
-3. `git diff` 范围与规格一致，没有顺手改无关文件。
-4. 瘦身前后 `## 验证命令` 的输出一致，无死代码或临时调试残留。
+2. 本轮 change 已归档：`python scripts/spec_archive.py check --strict` 退出码 0（无未归档 change、无残缺 Requirement）。
+3. 关键取舍已写入 `docs/decisions/`（含 frontmatter），`python scripts/adr_index.py --check` 退出码 0，无外部记忆服务依赖。
+4. `git diff` 范围与规格一致，没有顺手改无关文件。
+5. 瘦身前后 `## 验证命令` 的输出一致，无死代码或临时调试残留。
 
 ## 变更边界
 

@@ -1,6 +1,6 @@
 # Sync Report
 
-Generated at `2026-12-26T07:56:56Z` by `scripts/sync_skills.py`.
+Generated at `2026-12-26T08:08:43Z` by `scripts/sync_skills.py`.
 
 | Skill | Status | Upstream | Commit | Files | SKILL.md SHA-256 (short) |
 | --- | --- | --- | --- | ---: | --- |

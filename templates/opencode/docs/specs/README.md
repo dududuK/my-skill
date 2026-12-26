@@ -1,29 +1,31 @@
 # 规格模板（阶段 2 落盘用）
 
-**落盘位置**：在业务项目里建 `docs/specs/<模块名>/spec.md`，一个模块一份。
-不要写进 `.opencode/skills/`（那是上游同步的只读生成物）。
+规格分两层，都由 `scripts/spec_archive.py` 校验与合并，**不装 `openspec` CLI、不建 `openspec/` 目录**：
 
-本模板借用 OpenSpec 的 Requirement / Scenario 写法，但不装 `openspec` CLI、不建 `openspec/` 目录，零依赖。
+```text
+docs/
+├── specs/<模块名>/spec.md            # 现行行为唯一事实源（由 archive 合并生成，不手改）
+└── changes/                          # 每次改动一份增量提案（模板见 changes/README.md）
+    ├── <change-name>/                # 进行中：proposal.md + delta.md + tasks.md
+    └── archive/YYYY-MM-DD-<name>/    # 已合并归档，只读历史
+```
 
-## 复制下面这段到 `docs/specs/<模块名>/spec.md`
+## 一条需求怎么流转
+
+1. 阶段 1 `grilling` 澄清出结论。
+2. 阶段 2 新建 `docs/changes/<change-name>/`，照 `changes/README.md` 写 `proposal.md`、`delta.md`、`tasks.md`；**不直接改 `docs/specs/`**。
+3. 阶段 3 `tdd` 按 delta 里的 Scenario 逐条写测试并实现。
+4. 验证全绿后执行 `python scripts/spec_archive.py archive <change-name>`：校验通过才把 `ADDED / MODIFIED / REMOVED` 合并进 `docs/specs/<模块>/spec.md`，并把 change 移到 `archive/`。
+5. 交付前自检要求 `python scripts/spec_archive.py check --strict` 退出码为 0（无残缺规格、无未归档 change）。
+
+## `docs/specs/<模块名>/spec.md` 长什么样
+
+由 `archive` 生成与维护，结构固定，不需要手写：
 
 ```markdown
 # <模块名> 规格
 
-- 状态：draft
-- 对应阶段 1 的决策：#<编号或简述>
-
-## 做什么（Scope）
-
-- <一句话说清这次要交付的行为>
-
-## 不做什么（Out of Scope）
-
-- <明确排除项，防止阶段 3 扩大范围>
-
-## 验证命令
-
-- <一条能原样复跑的命令，如 `pytest -q` / `npm test`；阶段 3 起必须全绿>
+> 现行行为唯一事实源。变更先写到 `docs/changes/<name>/delta.md`，再执行 `python scripts/spec_archive.py archive <name>` 合并；不要手改本文件。
 
 ## Requirements
 
@@ -43,8 +45,11 @@
 
 ## 写法约定
 
-- 每条 Requirement 至少配一个 GIVEN / WHEN / THEN Scenario，写成能直接照着断言的样子。
+- 每条 Requirement 至少配一个 GIVEN / WHEN / THEN Scenario；脚本会拒绝没有 Scenario 的 Requirement（`REMOVED` 段除外）。
 - 强度词：`MUST` 必须、`SHALL` 应当、`SHOULD` 建议；验收标准只用 MUST / SHALL。
-- 阶段 3 用 `tdd` 把这些 Scenario 逐条变成测试；交付前自检要求「每条验收标准都有对应测试或可复现命令」。
-- `验证命令` 必须能原样复跑，不能用「手动点一下」代替；阶段 3 退出前原样执行并把最后一次输出贴进回复。项目根 `AGENTS.md` 还没有 `## 验证命令` 时，这里就是它的来源，阶段 3 第一步先搭好测试运行器。
-- 规格变更直接改这份文件；影响长期取舍时按阶段 4 另写 `docs/decisions/NNNN-*.md`，不把决策塞进规格里。
+- 一个 Requirement 一个名字；同一次 change 里同名 Requirement 不能同时出现在两个段（ADDED / MODIFIED / REMOVED）。
+- `ADDED` 的名字必须是 spec 里还没有的；改名 = 同一次 change 里 `ADDED` 新名 + `REMOVED` 旧名。
+- 阶段 3 用 `tdd` 把每条 Scenario 逐条变成测试；交付前自检要求「每条验收标准都有对应测试或可复现命令」。
+- `验证命令` 必须能原样复跑，不能用「手动点一下」代替。
+- 影响长期取舍的内容按阶段 4 另写 `docs/decisions/NNNN-*.md`，不塞进规格里。
+- `docs/changes/archive/` 只读，不要改历史；推翻已归档的需求就新建一个 change。
