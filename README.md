@@ -22,7 +22,7 @@ cp -r <本仓库>/templates/project/scripts/. ./scripts/
 #    unslop 仅作可选文本清理，需显式 @unslop 加载
 
 # 3. 验证安装是否到位
-ls .opencode/skills/*/SKILL.md    # 应看到 6 个 SKILL.md
+ls .opencode/skills/*/SKILL.md    # 应看到 8 个 SKILL.md
 python scripts/spec_archive.py check
 python scripts/adr_index.py --check   # 应输出 ADR index OK (0 entries)；之后每次新增 ADR 重跑 adr_index.py
 ```
@@ -34,7 +34,9 @@ Windows PowerShell 见下方「本地初始化」。**只有维护上游清单�
 | Skill | 上游 | 实测上游子路径 | 本地输出 |
 | --- | --- | --- | --- |
 | `grilling` | `mattpocock/skills@main` | `skills/productivity/grilling` | `skills/grilling/SKILL.md` |
-| `tdd` | `mattpocock/skills@main` | `skills/engineering/tdd` | `skills/tdd/SKILL.md` |
+| `tdd` | `mattpocock/skills@main` | `skills/engineering/tdd` | `skills/tdd/SKILL.md`（依赖 `codebase-design`、`code-review`） |
+| `codebase-design`（`tdd` 依赖） | `mattpocock/skills@main` | `skills/engineering/codebase-design` | `skills/codebase-design/SKILL.md` + `DEEPENING.md` + `DESIGN-IT-TWICE.md`（接口形状存疑时的深模块词汇） |
+| `code-review`（`tdd` 依赖） | `mattpocock/skills@main` | `skills/engineering/code-review` | `skills/code-review/SKILL.md`（Standards + Spec 双轴审查） |
 | `unslop`（可选文本清理） | `cursor/plugins@main` | `pstack/skills/unslop` | `skills/unslop/SKILL.md`（自包含，`disable-model-invocation: true`，需 `@unslop` 显式加载） |
 | `diagnosing-bugs` | `mattpocock/skills@main` | `skills/engineering/diagnosing-bugs` | `skills/diagnosing-bugs/SKILL.md` |
 | `architecture-decision-records` | `wshobson/agents@main` | `plugins/documentation-generation/skills/architecture-decision-records` | `skills/architecture-decision-records/SKILL.md` |
@@ -57,7 +59,9 @@ Windows PowerShell 见下方「本地初始化」。**只有维护上游清单�
 │   ├── 0003-first-principles-review.md     # 验证命令 / 排错 / poteto 降级的取舍
 │   ├── 0004-poteto-mode-trim.md            # 剔除 poteto-mode 的 Cursor 专属载荷
 │   ├── 0005-remove-poteto-mode.md          # 移除 poteto-mode，消除结构性断链
-│   └── 0006-local-spec-lifecycle-and-adr-index.md  # 补齐规格增量归档与 ADR 常驻索引
+│   ├── 0006-local-spec-lifecycle-and-adr-index.md  # 补齐规格增量归档与 ADR 常驻索引
+│   ├── 0007-generic-adr-index-in-agents-md.md      # 删除 opencode.json，ADR 索引内嵌 AGENTS.md
+│   └── 0008-add-codebase-design-and-code-review.md # 补齐 tdd 引用的 codebase-design / code-review
 ├── scripts/sync_skills.py                  # 单文件、仅 Python 标准库
 ├── templates/project/                       # 复制到目标项目的通用模板（不绑定任何工具）
 │   ├── AGENTS.md                           # 五阶段闸门 + 本地 ADR 规范 + 内嵌 ADR 索引区块
@@ -71,6 +75,8 @@ Windows PowerShell 见下方「本地初始化」。**只有维护上游清单�
 └── skills/                                 # 同步生成物（只读，勿手改）
     ├── grilling/
     ├── tdd/
+    ├── codebase-design/                     # tdd 依赖：深模块词汇（SKILL + 2 篇参考）
+    ├── code-review/                         # tdd 依赖：Standards + Spec 双轴审查
     ├── diagnosing-bugs/
     ├── unslop/                             # 可选文本清理（需 @unslop 显式加载）
     ├── architecture-decision-records/
@@ -142,7 +148,7 @@ ADR 的「常驻召回」：索引由 `adr_index.py` 生成并直接嵌在 `AGEN
 
 - 定时：`schedule` 每天 UTC 00:00 运行一次（默认 `auto-commit`，有变更才提交）。
 - 手动：`workflow_dispatch` 支持两个输入：
-  - `skill`：单个 skill id，多个用逗号分隔；留空表示全量（当前 6 个条目均无强依赖关系）。
+  - `skill`：单个 skill id，多个用逗号分隔；留空表示全量（当前 8 个条目；`tdd` 依赖 `codebase-design` 与 `code-review`，`--skill tdd` 会连带同步）。
   - `mode`：`auto-commit`（默认）、`pr`（创建 PR，需在仓库 Settings → Actions 允许 Actions 创建 PR）、`check`（只读检查上游是否有新 commit，不写入）。
 - 权限：顶层与 `check` 作业仅 `contents: read`；`contents: write` 仅授予 `commit` / `pr` 作业；`pull-requests: write` 仅授予 `pr` 作业。
 - 密钥：不硬编码任何第三方密钥；同步上游走公开 API，Workflow 显式清空 `GITHUB_TOKEN` 以免把仓库 token 发往第三方 API。本地如遇限流，可临时设置 `GITHUB_TOKEN` 环境变量提高配额。
@@ -181,8 +187,8 @@ ADR 的「常驻召回」：索引由 `adr_index.py` 生成并直接嵌在 `AGEN
 
 ## 首次跑通验收检查项
 
-- [ ] `python scripts/sync_skills.py` 退出码为 0，六个 skill 均输出 `added` / `updated`。
-- [ ] `skills/grilling/SKILL.md`、`skills/tdd/SKILL.md`、`skills/diagnosing-bugs/SKILL.md`、`skills/architecture-decision-records/SKILL.md`、`skills/code-refactoring/SKILL.md` 均存在且非空；`skills/tdd/` 含 `tests.md`、`mocking.md`，`skills/architecture-decision-records/` 含 `references/`；可选文本清理 `unslop` 已落盘。
+- [ ] `python scripts/sync_skills.py` 退出码为 0，八个 skill 均输出 `added` / `updated`。
+- [ ] `skills/grilling/SKILL.md`、`skills/tdd/SKILL.md`、`skills/codebase-design/SKILL.md`、`skills/code-review/SKILL.md`、`skills/diagnosing-bugs/SKILL.md`、`skills/architecture-decision-records/SKILL.md`、`skills/code-refactoring/SKILL.md` 均存在且非空；`skills/tdd/` 含 `tests.md`、`mocking.md`，`skills/codebase-design/` 含 `DEEPENING.md`、`DESIGN-IT-TWICE.md`，`skills/architecture-decision-records/` 含 `references/`；可选文本清理 `unslop` 已落盘。
 - [ ] `manifest.json` 每个条目的 `lock` 均含 40 位 `commit_sha` 与 `entrypoint_sha256`、`tree_sha256`。
 - [ ] `SYNC_REPORT.md` 列出全部条目的 commit、文件数与摘要；Step Summary 在 Actions 页面可见。
 - [ ] 再次运行 `python scripts/sync_skills.py` 输出 `changed=0`；`--check` 退出码为 0。

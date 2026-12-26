@@ -86,13 +86,71 @@
       "exclude": [
         "agents/openai.yaml"
       ],
-      "note": "Stage 3 test loop: red-green-refactor reference, behavioral tests via public interfaces.",
+      "dependencies": [
+        "codebase-design",
+        "code-review"
+      ],
+      "note": "Stage 3 test loop: red-green-refactor reference, behavioral tests via public interfaces. References sibling skills codebase-design (interface shape) and code-review (review stage).",
       "lock": {
         "commit_sha": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
         "synced_at": "2026-12-26T07:35:37Z",
         "files": 3,
         "entrypoint_sha256": "b180fc844c93498d5b159496f6b6a8c70c91fcf758119b3a1d3137d67c3c55de",
         "tree_sha256": "3729ef8277364d4d1303e4f286d8ad821e894912de75cadb9b45a206bdb4d814"
+      }
+    },
+    {
+      "id": "codebase-design",
+      "role": "dependency",
+      "dependency_of": [
+        "tdd"
+      ],
+      "repo": "mattpocock/skills",
+      "ref": "main",
+      "upstream_path": "skills/engineering/codebase-design",
+      "local_path": "skills/codebase-design",
+      "entrypoint": {
+        "mode": "upstream",
+        "source": "SKILL.md",
+        "target": "SKILL.md"
+      },
+      "exclude": [
+        "agents/openai.yaml"
+      ],
+      "note": "Deep-module vocabulary (module/interface/depth/seam/adapter/leverage/locality) that tdd tells the agent to load when the interface shape is in question. Self-contained: SKILL.md + DEEPENING.md + DESIGN-IT-TWICE.md.",
+      "lock": {
+        "commit_sha": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+        "synced_at": "2026-12-26T10:22:38Z",
+        "files": 3,
+        "entrypoint_sha256": "2c20617f87ec8af6a434859f381b2f061a69b530444e74eb39e78bb016a6d1e2",
+        "tree_sha256": "415f133f4d392d7a5e572a619e6f965f7b6fe0a359be3f1e4bb3134cd4b8d347"
+      }
+    },
+    {
+      "id": "code-review",
+      "role": "dependency",
+      "dependency_of": [
+        "tdd"
+      ],
+      "repo": "mattpocock/skills",
+      "ref": "main",
+      "upstream_path": "skills/engineering/code-review",
+      "local_path": "skills/code-review",
+      "entrypoint": {
+        "mode": "upstream",
+        "source": "SKILL.md",
+        "target": "SKILL.md"
+      },
+      "exclude": [
+        "agents/openai.yaml"
+      ],
+      "note": "Review-stage skill tdd points to (Standards vs Spec two-axis review). Single self-contained SKILL.md.",
+      "lock": {
+        "commit_sha": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+        "synced_at": "2026-12-26T10:22:39Z",
+        "files": 1,
+        "entrypoint_sha256": "a3f74e069e9f8fc81fd11471dd16f4002f81bd7abb84c4879a4461b5f17bba81",
+        "tree_sha256": "9e88c78d7fa3ad342bbd7db7c9c4b79fc50c549762ec9633322be95f9d0f8891"
       }
     },
     {
