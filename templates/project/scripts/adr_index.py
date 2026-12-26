@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Rebuild docs/decisions/INDEX.md from ADR frontmatter and search ADRs.
+"""Refresh the ADR index block inside AGENTS.md and search ADRs.
 
-Stdlib only; no external memory service.
+The index lives in AGENTS.md (between ADR-INDEX markers), a file every coding
+agent reads, so no tool-specific config (opencode.json, CLAUDE.md imports, ...)
+is required. Stdlib only; no external memory service.
 
 Usage:
-    python scripts/adr_index.py                 # rebuild docs/decisions/INDEX.md
-    python scripts/adr_index.py --check         # exit 1 when INDEX.md is stale or an ADR is malformed
+    python scripts/adr_index.py                 # refresh the ADR-INDEX block in AGENTS.md
+    python scripts/adr_index.py --check         # exit 1 when the block is stale/missing or an ADR is malformed
     python scripts/adr_index.py search <query> [<query> ...]
 
 Exit codes: 0 ok, 1 error / drift, 2 usage error.
@@ -18,8 +20,10 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ADR_DIR = os.path.join(ROOT, "docs", "decisions")
-INDEX = os.path.join(ADR_DIR, "INDEX.md")
-SKIP = {"README.md", "INDEX.md"}
+AGENTS = os.path.join(ROOT, "AGENTS.md")
+START = "<!-- ADR-INDEX:START -->"
+END = "<!-- ADR-INDEX:END -->"
+SKIP = {"README.md"}
 REQUIRED = ("id", "title", "status", "date")
 STATUSES = {"proposed", "accepted", "superseded", "rejected"}
 
@@ -107,10 +111,6 @@ def parse_adr(path):
     return meta
 
 
-def cell(text):
-    return str(text).replace("|", "\\|").replace("\n", " ")
-
-
 def collect():
     entries, errors = [], []
     if not os.path.isdir(ADR_DIR):
@@ -126,25 +126,33 @@ def collect():
     return entries, errors
 
 
-def render(entries):
-    lines = [
-        "# ADR 索引",
-        "",
-        "> 由 `scripts/adr_index.py` 从各 ADR 的 frontmatter 自动生成，勿手改；新增或修改 ADR 后重跑该脚本。",
-        "",
-        "| 编号 | 状态 | 日期 | 标题 | 标签 | 决策摘要 |",
-        "| --- | --- | --- | --- | --- | --- |",
-    ]
+def render_block(entries):
+    lines = [START, "<!-- 由 scripts/adr_index.py 从各 ADR frontmatter 生成，勿手改；新增或修改 ADR 后重跑该脚本 -->"]
+    if not entries:
+        lines.append("- （暂无 ADR；在 docs/decisions/ 新建 NNNN-*.md 后重跑 `python scripts/adr_index.py`）")
     for entry in entries:
         status = entry["status"]
         if status == "superseded" and entry.get("superseded_by"):
             status = "superseded → %s" % entry["superseded_by"]
-        tags = ", ".join(entry["tags"]) or "—"
-        lines.append("| [%s](%s) | %s | %s | %s | %s | %s |" % (
-            cell(entry["id"]), entry["file"], cell(status), cell(entry["date"]),
-            cell(entry["title"]), cell(tags), cell(entry["summary"] or "—")))
-    lines.append("")
+        line = "- [%s](docs/decisions/%s) · %s · %s · %s" % (
+            entry["id"], entry["file"], entry["date"], status, entry["title"])
+        if entry["summary"]:
+            line += " — " + entry["summary"]
+        lines.append(line)
+    lines.append(END)
     return "\n".join(lines)
+
+
+def replace_block(text, block):
+    if text.count(START) != 1 or text.count(END) != 1:
+        raise AdrError(
+            "AGENTS.md: expected exactly one %s and one %s (copy the section from templates/project/AGENTS.md)"
+            % (START, END))
+    start = text.index(START)
+    end = text.index(END)
+    if end < start:
+        raise AdrError("AGENTS.md: %s appears before %s" % (END, START))
+    return text[:start] + block + text[end + len(END):]
 
 
 def cmd_build(check_only):
@@ -153,18 +161,22 @@ def cmd_build(check_only):
         for error in errors:
             print("ERROR: %s" % error, file=sys.stderr)
         return 1
-    content = render(entries)
+    if not os.path.isfile(AGENTS):
+        print("ERROR: AGENTS.md not found at project root; copy templates/project/AGENTS.md first", file=sys.stderr)
+        return 1
+    current = read_text(AGENTS)
+    updated = replace_block(current, render_block(entries))
     if check_only:
-        current = read_text(INDEX) if os.path.isfile(INDEX) else None
-        if current != content:
-            print("ERROR: docs/decisions/INDEX.md is missing or stale; run: python scripts/adr_index.py",
-                  file=sys.stderr)
+        if current != updated:
+            print("ERROR: AGENTS.md ADR index is stale; run: python scripts/adr_index.py", file=sys.stderr)
             return 1
         print("ADR index OK (%d entries)" % len(entries))
         return 0
-    os.makedirs(ADR_DIR, exist_ok=True)
-    write_atomic(INDEX, content)
-    print("wrote docs/decisions/INDEX.md (%d entries)" % len(entries))
+    if current == updated:
+        print("AGENTS.md ADR index already up to date (%d entries)" % len(entries))
+        return 0
+    write_atomic(AGENTS, updated)
+    print("updated AGENTS.md ADR index (%d entries)" % len(entries))
     return 0
 
 

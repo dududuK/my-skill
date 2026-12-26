@@ -2,6 +2,7 @@
 
 - 日期：2026-12-26
 - 状态：accepted
+- 后续更新：常驻索引的注入方式已由 [ADR 0007](0007-generic-adr-index-in-agents-md.md) 取代——删除 `opencode.json`，索引改为内嵌 `AGENTS.md`，模板目录更名 `templates/project/`。
 
 ## Context
 

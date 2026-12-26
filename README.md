@@ -8,13 +8,14 @@
 # 1. 复制 Skill、规范、模板与本地小工具到目标项目（在业务项目根目录执行）
 mkdir -p .opencode/skills docs scripts
 cp -r <本仓库>/skills/. .opencode/skills/
-cp <本仓库>/templates/opencode/AGENTS.md ./AGENTS.md
-cp -r <本仓库>/templates/opencode/docs/. ./docs/
-cp -r <本仓库>/templates/opencode/scripts/. ./scripts/
-cp -n <本仓库>/templates/opencode/opencode.json ./opencode.json
-#    已有 opencode.json 时不要覆盖，只在它的 instructions 数组里加 "docs/decisions/INDEX.md"
+cp <本仓库>/templates/project/AGENTS.md ./AGENTS.md
+cp -r <本仓库>/templates/project/docs/. ./docs/
+cp -r <本仓库>/templates/project/scripts/. ./scripts/
+#    skills 目录按你用的 agent 调整：OpenCode 用 .opencode/skills/，Claude Code 用 .claude/skills/
+#    不需要 opencode.json 或任何工具专属配置：五阶段规范与 ADR 索引都在 AGENTS.md 里
 
-# 2. 在该项目里用 OpenCode 打开，按 AGENTS.md 的五阶段闸门推进
+# 2. 在该项目里用任意编码 agent 打开（OpenCode / Codex / Claude Code / Cursor …），按 AGENTS.md 的五阶段闸门推进
+#    Claude Code 在项目根 CLAUDE.md 写一行 @AGENTS.md 即可读到同一份规范
 #    阶段 1 grilling → 阶段 2 写 docs/changes/<name>/（delta + proposal + tasks）
 #    → 阶段 3 tdd + diagnosing-bugs → 阶段 4 architecture-decision-records
 #    → 阶段 5 code-refactoring；收尾用 python scripts/spec_archive.py archive <name> 归档
@@ -23,12 +24,12 @@ cp -n <本仓库>/templates/opencode/opencode.json ./opencode.json
 # 3. 验证安装是否到位
 ls .opencode/skills/*/SKILL.md    # 应看到 6 个 SKILL.md
 python scripts/spec_archive.py check
-python scripts/adr_index.py       # 生成 docs/decisions/INDEX.md（常驻上下文用）
+python scripts/adr_index.py --check   # 应输出 ADR index OK (0 entries)；之后每次新增 ADR 重跑 adr_index.py
 ```
 
 Windows PowerShell 见下方「本地初始化」。**只有维护上游清单时才需要运行 `scripts/sync_skills.py`。**
 
-仅从三个上游仓库**单点拉取指定 Skill 子目录**，不整库镜像、不做全量软链。每日自动同步，产出 OpenCode 可直接使用的 `.opencode/skills/` 兼容结构（同样适配 Codex / Claude Code 的 `SKILL.md` 约定）。
+仅从三个上游仓库**单点拉取指定 Skill 子目录**，不整库镜像、不做全量软链。每日自动同步，产出标准 `SKILL.md` 目录结构（可直接放入 OpenCode 的 `.opencode/skills/`，同样适配 Codex / Claude Code 等）。
 
 | Skill | 上游 | 实测上游子路径 | 本地输出 |
 | --- | --- | --- | --- |
@@ -39,7 +40,7 @@ Windows PowerShell 见下方「本地初始化」。**只有维护上游清单�
 | `architecture-decision-records` | `wshobson/agents@main` | `plugins/documentation-generation/skills/architecture-decision-records` | `skills/architecture-decision-records/SKILL.md` |
 | `code-refactoring` | `wshobson/agents@main` | `plugins/code-refactoring` | `skills/code-refactoring/SKILL.md`（由 `commands/refactor-clean.md` 确定性适配）+ 完整上游插件文件 |
 
-记忆层不接入付费 Hindsight，也不在仓库中引入外部记忆服务；决策统一使用项目本地 `docs/decisions/`（ADR），并通过 `docs/decisions/INDEX.md` + `opencode.json` 的 `instructions` 常驻模型上下文（详见「本地规格与决策工具」一节），规范见 [`templates/opencode/AGENTS.md`](templates/opencode/AGENTS.md)。
+记忆层不接入付费 Hindsight，也不在仓库中引入外部记忆服务；决策统一使用项目本地 `docs/decisions/`（ADR），并由 `scripts/adr_index.py` 把索引直接嵌进项目根 `AGENTS.md`（所有读取 `AGENTS.md` 的工具都可见，不需要 `opencode.json` 或任何工具专属配置；详见「本地规格与决策工具」一节），规范见 [`templates/project/AGENTS.md`](templates/project/AGENTS.md)。
 
 ## 文件树
 
@@ -58,16 +59,15 @@ Windows PowerShell 见下方「本地初始化」。**只有维护上游清单�
 │   ├── 0005-remove-poteto-mode.md          # 移除 poteto-mode，消除结构性断链
 │   └── 0006-local-spec-lifecycle-and-adr-index.md  # 补齐规格增量归档与 ADR 常驻索引
 ├── scripts/sync_skills.py                  # 单文件、仅 Python 标准库
-├── templates/opencode/
-│   ├── AGENTS.md                           # 五阶段闸门 + 本地 ADR 规范
-│   ├── opencode.json                        # instructions 注入 docs/decisions/INDEX.md
+├── templates/project/                       # 复制到目标项目的通用模板（不绑定任何工具）
+│   ├── AGENTS.md                           # 五阶段闸门 + 本地 ADR 规范 + 内嵌 ADR 索引区块
 │   ├── docs/
 │   │   ├── specs/README.md                  # 阶段 2 规格格式与流转说明（spec.md 由脚本维护）
 │   │   ├── changes/README.md                # 阶段 2 变更提案模板（proposal / delta / tasks）
 │   │   └── decisions/README.md              # 阶段 4 ADR 模板（含 frontmatter）与索引说明
 │   └── scripts/
 │       ├── spec_archive.py                  # 规格 delta 校验 / 合并 / 归档（标准库）
-│       └── adr_index.py                     # 生成 ADR INDEX.md、--check 与关键词检索（标准库）
+│       └── adr_index.py                     # 刷新 AGENTS.md 内嵌 ADR 索引、--check 与关键词检索（标准库）
 └── skills/                                 # 同步生成物（只读，勿手改）
     ├── grilling/
     ├── tdd/
@@ -100,13 +100,12 @@ git commit -m "chore: init skill sync repo"
 # 2. 首次同步（会填充 manifest.json 的 lock 并生成 SYNC_REPORT.md）
 python scripts/sync_skills.py
 
-# 3. 安装到某个 OpenCode 项目的 .opencode/skills/
+# 3. 安装到某个项目的 agent skills 目录（示例为 OpenCode）
 mkdir -p <your-project>/.opencode/skills <your-project>/docs <your-project>/scripts
 cp -r skills/. <your-project>/.opencode/skills/
-cp templates/opencode/AGENTS.md <your-project>/AGENTS.md
-cp -r templates/opencode/docs/. <your-project>/docs/
-cp -r templates/opencode/scripts/. <your-project>/scripts/
-cp -n templates/opencode/opencode.json <your-project>/opencode.json
+cp templates/project/AGENTS.md <your-project>/AGENTS.md
+cp -r templates/project/docs/. <your-project>/docs/
+cp -r templates/project/scripts/. <your-project>/scripts/
 
 # 4. 检查是否有上游更新 / 单 Skill 同步
 python scripts/sync_skills.py --check
@@ -118,10 +117,9 @@ Windows PowerShell 进行第 3 步可用：
 ```powershell
 New-Item -ItemType Directory -Force -Path "<your-project>\.opencode\skills", "<your-project>\docs", "<your-project>\scripts" | Out-Null
 Copy-Item -Recurse -Force "skills\*" "<your-project>\.opencode\skills\"
-Copy-Item -Force "templates\opencode\AGENTS.md" "<your-project>\AGENTS.md"
-Copy-Item -Recurse -Force "templates\opencode\docs\*" "<your-project>\docs\"
-Copy-Item -Recurse -Force "templates\opencode\scripts\*" "<your-project>\scripts\"
-if (-not (Test-Path "<your-project>\opencode.json")) { Copy-Item "templates\opencode\opencode.json" "<your-project>\opencode.json" }
+Copy-Item -Force "templates\project\AGENTS.md" "<your-project>\AGENTS.md"
+Copy-Item -Recurse -Force "templates\project\docs\*" "<your-project>\docs\"
+Copy-Item -Recurse -Force "templates\project\scripts\*" "<your-project>\scripts\"
 ```
 
 ## 本地规格与决策工具（零依赖）
@@ -132,13 +130,13 @@ if (-not (Test-Path "<your-project>\opencode.json")) { Copy-Item "templates\open
 | --- | --- |
 | `python scripts/spec_archive.py check [--strict]` | 校验全部 `docs/specs/**/spec.md` 的 Requirement/Scenario 完整性，以及每个未归档 `docs/changes/<name>/delta.md` 是否合法；`--strict` 额外要求没有未归档 change（交付前自检用） |
 | `python scripts/spec_archive.py archive <name>` | 校验 delta（`ADDED` 不重名、`MODIFIED`/`REMOVED` 必须命中现存 Requirement、每条有 GIVEN/WHEN/THEN Scenario）→ 合并进 `docs/specs/<模块>/spec.md` → 归档到 `docs/changes/archive/YYYY-MM-DD-<name>/`；任何校验失败都非零退出且不改任何文件 |
-| `python scripts/adr_index.py` | 扫描 `docs/decisions/NNNN-*.md` 的 frontmatter，重建 `docs/decisions/INDEX.md`（编号、状态、标题、标签、一句话决策） |
-| `python scripts/adr_index.py --check` | INDEX 过期或 ADR 缺 frontmatter 时退出码 1（交付前自检用） |
+| `python scripts/adr_index.py` | 扫描 `docs/decisions/NNNN-*.md` 的 frontmatter，刷新项目根 `AGENTS.md` 中 `<!-- ADR-INDEX:START/END -->` 之间的常驻索引（编号、日期、状态、标题、一句话决策） |
+| `python scripts/adr_index.py --check` | 索引过期、ADR 缺 frontmatter，或 `AGENTS.md`/标记缺失时退出码 1（交付前自检用） |
 | `python scripts/adr_index.py search <关键词>` | 在所有 ADR 正文里检索，输出 `文件:行号`（无命中退出码 1） |
 
 规格两层结构：`docs/specs/<模块>/spec.md` 是现行行为唯一事实源；每次需求在 `docs/changes/<name>/` 写 `proposal.md` + `delta.md` + `tasks.md`，验证全绿后由 `archive` 合并归档——多轮变更靠归档累积历史，不再手改 specs。详细格式见 `docs/changes/README.md`。
 
-ADR 的「常驻召回」：索引 `docs/decisions/INDEX.md` 由 `opencode.json` 的 `instructions` 注入每轮上下文（OpenCode 原生支持 `instructions`，内容热加载），模型先看索引、命中再读全文。
+ADR 的「常驻召回」：索引由 `adr_index.py` 生成并直接嵌在 `AGENTS.md`（`<!-- ADR-INDEX:START -->` 与 `<!-- ADR-INDEX:END -->` 之间，勿手改），不依赖 `opencode.json` 或任何工具专属配置。OpenCode / Codex / Cursor / Copilot 等都读 `AGENTS.md`；Claude Code 在 `CLAUDE.md` 写一行 `@AGENTS.md` 即可读取同一份内容。模型先看索引、命中再打开对应 ADR 全文。
 
 ## Workflow 使用
 
@@ -191,5 +189,5 @@ ADR 的「常驻召回」：索引 `docs/decisions/INDEX.md` 由 `opencode.json`
 - [ ] 手动触发 `workflow_dispatch` 且 `skill=tdd` 时仅变更 `skills/tdd`、`manifest.json` 与 `SYNC_REPORT.md`。
 - [ ] 人为把 `manifest.json` 中某个 `upstream_path` 改成不存在的路径后运行脚本：报错、非零退出，且 `skills/` 下所有文件与修改前一致。
 - [ ] 目标项目 `.opencode/skills/` 中可见上述 `SKILL.md`，`AGENTS.md` 含五阶段闸门与 `## 验证命令` 一节，`docs/specs/README.md`、`docs/changes/README.md`、`docs/decisions/README.md` 模板均已就位。
-- [ ] 目标项目 `opencode.json` 的 `instructions` 含 `docs/decisions/INDEX.md`，且 `python scripts/adr_index.py --check` 退出码为 0。
+- [ ] 目标项目 `AGENTS.md` 含 `<!-- ADR-INDEX:START -->`/`<!-- ADR-INDEX:END -->` 区块，`python scripts/adr_index.py --check` 退出码为 0；新增 ADR 后重跑脚本索引更新，故意手改区块会被 `--check` 判为过期；目标项目与模板中均无 `opencode.json`。
 - [ ] 目标项目 `python scripts/spec_archive.py check` 退出码为 0；新建一个 change 后 `archive` 能把 delta 合并进 `docs/specs/` 并移入 `docs/changes/archive/`，删除 Scenario 的坏 delta 会让 `archive` 非零退出且 `docs/specs/` 保持不变。

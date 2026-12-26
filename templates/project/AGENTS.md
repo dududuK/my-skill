@@ -1,7 +1,7 @@
-# AGENTS.md — OpenCode 五阶段闸门规范
+# AGENTS.md — 通用五阶段闸门规范
 
-本模板用于项目根目录的 `AGENTS.md`（OpenCode 会自动读取），也可复制到 Codex / Claude Code 项目作为协作约定。
-所有 Skill 均为标准的 `SKILL.md` 目录结构，安装路径为项目本地 `.opencode/skills/<skill-id>/SKILL.md`。
+本文件放在项目根目录，是所有编码 agent 的通用入口：OpenCode / Codex / Cursor / Copilot 等会自动读取；Claude Code 可在 `CLAUDE.md` 里写一行 `@AGENTS.md` 引入。
+所有 Skill 均为标准的 `SKILL.md` 目录结构，放到你所用 agent 的 skills 目录即可（如 OpenCode 的 `.opencode/skills/<skill-id>/SKILL.md`），不依赖任何工具专属配置文件。
 
 ## 记忆策略（本地优先）
 
@@ -10,9 +10,16 @@
 
 - 文件名：`NNNN-<kebab-case-title>.md`（如 `0002-use-local-adr.md`），编号递增不复用。
 - 每条 ADR 必须带 frontmatter：`id` / `title` / `status`（proposed|accepted|superseded|rejected）/ `date` / `tags`；正文含 Context / Decision / Consequences / Verification 四段。模板见 `docs/decisions/README.md`。
-- 运行 `python scripts/adr_index.py` 生成 `docs/decisions/INDEX.md`（勿手改）；项目的 `opencode.json` 已通过 `instructions: ["docs/decisions/INDEX.md"]` 把索引注入每轮上下文。
-- 动手改代码或做架构取舍前，先看 `docs/decisions/INDEX.md`：命中主题就打开对应 ADR 全文；正文记不清时用 `python scripts/adr_index.py search <关键词>` 检索。
+- 常驻的 ADR 索引：运行 `python scripts/adr_index.py` 会把索引写回本文件下方的「当前 ADR 索引」区块（`<!-- ADR-INDEX:START/END -->` 之间，勿手改）。索引嵌在 `AGENTS.md` 内，任何读取本文件的工具都会自动看到，不需要 `opencode.json` 或任何工具专属配置。
+- 动手改代码或做架构取舍前，先看下面的「当前 ADR 索引」：命中主题就打开对应 ADR 全文；正文记不清时用 `python scripts/adr_index.py search <关键词>` 检索。
 - 时机：阶段 4 必须落盘并重跑 `adr_index.py`；后续推翻旧决策时新增 ADR，旧 ADR 标 `status: superseded` + `superseded_by: NNNN`，不改写历史。
+
+## 当前 ADR 索引（自动生成，勿手改）
+
+<!-- ADR-INDEX:START -->
+<!-- 由 scripts/adr_index.py 从各 ADR frontmatter 生成，勿手改；新增或修改 ADR 后重跑该脚本 -->
+- （暂无 ADR；在 docs/decisions/ 新建 NNNN-*.md 后重跑 `python scripts/adr_index.py`）
+<!-- ADR-INDEX:END -->
 
 ## 验证命令（硬闸门）
 
@@ -60,10 +67,10 @@
 ### 阶段 4：本地 ADR 沉淀
 
 - 用 `architecture-decision-records` 判断哪些取舍值得记录、如何写清 Context / Decision / Consequences，再按 `docs/decisions/README.md` 模板在**目标项目**的 `docs/decisions/` 落盘（含 frontmatter：`id` / `title` / `status` / `date` / `tags`）。
-- 落盘后运行 `python scripts/adr_index.py` 重建 `docs/decisions/INDEX.md`（索引常驻上下文）；交付前用 `python scripts/adr_index.py --check` 确认索引不过期。
+- 落盘后运行 `python scripts/adr_index.py` 把最新索引写回本文件的「当前 ADR 索引」区块；交付前用 `python scripts/adr_index.py --check` 确认索引不过期。
 - 记录阶段 1–3 中影响长期维护的决策；后续推翻旧决策时新增 ADR，旧 ADR 标 `status: superseded` + `superseded_by: NNNN`，不改写历史。
 - 禁止把决策写入外部记忆服务、付费知识库或 Skill 目录内；Skill 目录由上游同步覆盖，不可手改。
-- 动手前若涉及 `docs/decisions/INDEX.md` 里已有的主题，先打开对应 ADR 再决策，避免重复踩坑或与既有决策矛盾。
+- 动手前若涉及「当前 ADR 索引」里已有的主题，先打开对应 ADR 再决策，避免重复踩坑或与既有决策矛盾。
 
 ### 阶段 5：`code-refactoring` 行为等价瘦身
 
@@ -83,7 +90,7 @@
 
 ## 变更边界
 
-- 上游同步的 Skill 位于 `.opencode/skills/`，属于**只读生成物**，不要在其中手改或提交本地补丁。
+- 上游同步的 Skill 位于 agent 的 skills 目录（如 `.opencode/skills/`），属于**只读生成物**，不要在其中手改或提交本地补丁。
 - 业务代码、规格、ADR 分别归属各自目录，不混写。
 
 ## 验证命令
