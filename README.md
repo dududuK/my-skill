@@ -12,8 +12,9 @@ cp <本仓库>/templates/opencode/AGENTS.md ./AGENTS.md
 cp -r <本仓库>/templates/opencode/docs/. ./docs/
 
 # 2. 在该项目里用 OpenCode 打开，按 AGENTS.md 的五阶段闸门推进
-#    阶段 1 grilling → 阶段 2 写 docs/specs/<模块>/spec.md → 阶段 3 poteto-mode + tdd
+#    阶段 1 grilling → 阶段 2 写 docs/specs/<模块>/spec.md 与验证命令 → 阶段 3 tdd + diagnosing-bugs
 #    → 阶段 4 architecture-decision-records → 阶段 5 code-refactoring
+#    poteto-mode / unslop 仅作可选参考，需显式 @poteto-mode / @unslop 加载
 
 # 3. 验证安装是否到位
 ls .opencode/skills/*/SKILL.md    # 应看到 7 个 SKILL.md
@@ -28,9 +29,9 @@ Windows PowerShell 见下方「本地初始化」。**只有维护上游清单�
 | --- | --- | --- | --- |
 | `grilling` | `mattpocock/skills@main` | `skills/productivity/grilling` | `skills/grilling/SKILL.md` |
 | `tdd` | `mattpocock/skills@main` | `skills/engineering/tdd` | `skills/tdd/SKILL.md` |
-| `poteto-mode` | `cursor/plugins@main` | `pstack/skills/poteto-mode` | `skills/poteto-mode/SKILL.md` |
-| `poteto-help`（最小依赖） | `cursor/plugins@main` | `pstack/skills/poteto-help` | `skills/poteto-help/SKILL.md` |
-| `unslop`（最小依赖） | `cursor/plugins@main` | `pstack/skills/unslop` | `skills/unslop/SKILL.md` |
+| `poteto-mode`（可选参考手册） | `cursor/plugins@main` | `pstack/skills/poteto-mode` | `skills/poteto-mode/SKILL.md`（`disable-model-invocation: true`，需 `@poteto-mode` 显式加载） |
+| `unslop`（可选文本清理） | `cursor/plugins@main` | `pstack/skills/unslop` | `skills/unslop/SKILL.md`（需 `@unslop` 显式加载） |
+| `diagnosing-bugs` | `mattpocock/skills@main` | `skills/engineering/diagnosing-bugs` | `skills/diagnosing-bugs/SKILL.md` |
 | `architecture-decision-records` | `wshobson/agents@main` | `plugins/documentation-generation/skills/architecture-decision-records` | `skills/architecture-decision-records/SKILL.md` |
 | `code-refactoring` | `wshobson/agents@main` | `plugins/code-refactoring` | `skills/code-refactoring/SKILL.md`（由 `commands/refactor-clean.md` 确定性适配）+ 完整上游插件文件 |
 
@@ -47,7 +48,8 @@ Windows PowerShell 见下方「本地初始化」。**只有维护上游清单�
 ├── manifest.json                           # 唯一清单：上游坐标 + 锁定元数据（commit SHA、SHA-256）
 ├── docs/decisions/
 │   ├── 0001-upstream-path-and-adapter.md   # 上游路径核定与 SKILL.md 适配决策
-│   └── 0002-closed-loop-skill-selection.md # 小白闭环选型的取舍
+│   ├── 0002-closed-loop-skill-selection.md # 小白闭环选型的取舍
+│   └── 0003-first-principles-review.md     # 验证命令 / 排错 / poteto 降级的取舍
 ├── scripts/sync_skills.py                  # 单文件、仅 Python 标准库
 ├── templates/opencode/
 │   ├── AGENTS.md                           # 五阶段闸门 + 本地 ADR 规范
@@ -57,9 +59,9 @@ Windows PowerShell 见下方「本地初始化」。**只有维护上游清单�
 └── skills/                                 # 同步生成物（只读，勿手改）
     ├── grilling/
     ├── tdd/
-    ├── poteto-mode/
-    ├── poteto-help/
-    ├── unslop/
+    ├── diagnosing-bugs/
+    ├── poteto-mode/                        # 可选参考手册（需 @poteto-mode 显式加载）
+    ├── unslop/                             # 可选文本清理（需 @unslop 显式加载）
     ├── architecture-decision-records/
     └── code-refactoring/
 ```
@@ -112,7 +114,7 @@ Copy-Item -Recurse -Force "templates\opencode\docs\*" "<your-project>\docs\"
 
 - 定时：`schedule` 每天 UTC 00:00 运行一次（默认 `auto-commit`，有变更才提交）。
 - 手动：`workflow_dispatch` 支持两个输入：
-  - `skill`：单个 skill id，多个用逗号分隔；留空表示全量（如 `poteto-mode` 会自动带上 `poteto-help,unslop`）。
+  - `skill`：单个 skill id，多个用逗号分隔；留空表示全量（如 `poteto-mode` 会自动带上 `unslop`）。
   - `mode`：`auto-commit`（默认）、`pr`（创建 PR，需在仓库 Settings → Actions 允许 Actions 创建 PR）、`check`（只读检查上游是否有新 commit，不写入）。
 - 权限：顶层与 `check` 作业仅 `contents: read`；`contents: write` 仅授予 `commit` / `pr` 作业；`pull-requests: write` 仅授予 `pr` 作业。
 - 密钥：不硬编码任何第三方密钥；同步上游走公开 API，Workflow 显式清空 `GITHUB_TOKEN` 以免把仓库 token 发往第三方 API。本地如遇限流，可临时设置 `GITHUB_TOKEN` 环境变量提高配额。
@@ -152,10 +154,10 @@ Copy-Item -Recurse -Force "templates\opencode\docs\*" "<your-project>\docs\"
 ## 首次跑通验收检查项
 
 - [ ] `python scripts/sync_skills.py` 退出码为 0，七个 skill 均输出 `added` / `updated`。
-- [ ] `skills/grilling/SKILL.md`、`skills/tdd/SKILL.md`、`skills/poteto-mode/SKILL.md`、`skills/architecture-decision-records/SKILL.md`、`skills/code-refactoring/SKILL.md` 均存在且非空；最小依赖 `poteto-help`、`unslop` 也已落盘。
+- [ ] `skills/grilling/SKILL.md`、`skills/tdd/SKILL.md`、`skills/diagnosing-bugs/SKILL.md`、`skills/architecture-decision-records/SKILL.md`、`skills/code-refactoring/SKILL.md` 均存在且非空；`skills/tdd/` 含 `tests.md`、`mocking.md`，`skills/architecture-decision-records/` 含 `references/`，可选参考 `poteto-mode`、`unslop` 已落盘。
 - [ ] `manifest.json` 每个条目的 `lock` 均含 40 位 `commit_sha` 与 `entrypoint_sha256`、`tree_sha256`。
 - [ ] `SYNC_REPORT.md` 列出全部条目的 commit、文件数与摘要；Step Summary 在 Actions 页面可见。
 - [ ] 再次运行 `python scripts/sync_skills.py` 输出 `changed=0`；`--check` 退出码为 0。
-- [ ] 手动触发 `workflow_dispatch` 且 `skill=poteto-mode` 时仅变更 `skills/poteto-mode`、`skills/poteto-help`、`skills/unslop`、`manifest.json` 与 `SYNC_REPORT.md`。
+- [ ] 手动触发 `workflow_dispatch` 且 `skill=poteto-mode` 时仅变更 `skills/poteto-mode`、`skills/unslop`、`manifest.json` 与 `SYNC_REPORT.md`。
 - [ ] 人为把 `manifest.json` 中某个 `upstream_path` 改成不存在的路径后运行脚本：报错、非零退出，且 `skills/` 下所有文件与修改前一致。
-- [ ] 目标项目 `.opencode/skills/` 中可见上述 `SKILL.md`，`AGENTS.md` 五阶段闸门、`docs/specs/README.md` 规格模板与 `docs/decisions/README.md` ADR 模板均已就位。
+- [ ] 目标项目 `.opencode/skills/` 中可见上述 `SKILL.md`，`AGENTS.md` 含五阶段闸门与 `## 验证命令` 一节，`docs/specs/README.md` 规格模板（含验证命令字段）与 `docs/decisions/README.md` ADR 模板均已就位。

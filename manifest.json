@@ -41,39 +41,15 @@
         "target": "SKILL.md"
       },
       "dependencies": [
-        "poteto-help",
         "unslop"
       ],
-      "note": "Verified upstream path is pstack/skills/poteto-mode (no plugins/ prefix). Only minimal strong deps are synced; pstack-claude and principle-* bundles are excluded.",
+      "note": "Optional reference only (not a pipeline stage). Upstream sets disable-model-invocation: true, so OpenCode hides it from the model unless the user loads it explicitly. Its principle-* and sibling skills (architect, arena, figure-it-out, etc.) are not synced; do not fabricate them.",
       "lock": {
         "commit_sha": "3f7f415a493a0d5d42c8a178469f0146e8e7f6a1",
         "synced_at": "2026-12-26T06:34:57Z",
         "files": 41,
         "entrypoint_sha256": "7aa026dc1fad7db0ea1ff39171e6b768ee99d03a7f46d0b9cd38973511251d81",
         "tree_sha256": "03947bec67bf6a7b061f954dff6e41380090f6c8d85aab301ea097e540688ddf"
-      }
-    },
-    {
-      "id": "poteto-help",
-      "role": "dependency",
-      "dependency_of": [
-        "poteto-mode"
-      ],
-      "repo": "cursor/plugins",
-      "ref": "main",
-      "upstream_path": "pstack/skills/poteto-help",
-      "local_path": "skills/poteto-help",
-      "entrypoint": {
-        "mode": "upstream",
-        "source": "SKILL.md",
-        "target": "SKILL.md"
-      },
-      "lock": {
-        "commit_sha": "3f7f415a493a0d5d42c8a178469f0146e8e7f6a1",
-        "synced_at": "2026-12-26T06:35:00Z",
-        "files": 3,
-        "entrypoint_sha256": "6fe8944414549949da1f4ae23935c7b238a24c54a35b77314ce30d1a40614412",
-        "tree_sha256": "6668e215a2e0da37a31e7881074247cdce87b250df55c8d76472a185d901237a"
       }
     },
     {
@@ -164,6 +140,30 @@
         "files": 3,
         "entrypoint_sha256": "79059f17da8b20cdf27327f6de0ea005c73c2c442f48f70688abca4c77cb6f8f",
         "tree_sha256": "39758af1e9db11a704f2c34bf19a16914911d244c3c48bf70899c39ec0ca76e9"
+      }
+    },
+    {
+      "id": "diagnosing-bugs",
+      "role": "primary",
+      "repo": "mattpocock/skills",
+      "ref": "main",
+      "upstream_path": "skills/engineering/diagnosing-bugs",
+      "local_path": "skills/diagnosing-bugs",
+      "entrypoint": {
+        "mode": "upstream",
+        "source": "SKILL.md",
+        "target": "SKILL.md"
+      },
+      "exclude": [
+        "agents/openai.yaml"
+      ],
+      "note": "Stage 3 debugging loop: build a failing feedback loop first, then bisect and fix root cause. Codex metadata excluded.",
+      "lock": {
+        "commit_sha": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+        "synced_at": "2026-12-26T07:41:28Z",
+        "files": 2,
+        "entrypoint_sha256": "849198df88cdb65fd0d97236604c1fca7ff2f22d2f705f9724a800d0266b118d",
+        "tree_sha256": "d87cc9e00d431a2604e0033845ed68f5c757df1e72390499c12cb531f0c87146"
       }
     }
   ]
