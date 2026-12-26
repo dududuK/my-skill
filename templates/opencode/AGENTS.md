@@ -28,7 +28,7 @@
 | --- | --- | --- | --- |
 | 1. 澄清 | `grilling` | 目标、约束、模糊需求 | 设计树 frontier 为空，关键决策已由用户确认，无静默假设 |
 | 2. 规格 | 本地规格模板 `docs/specs/README.md`（无 CLI） | 阶段 1 的确认结论 | `docs/specs/<模块>/spec.md` 落盘，每条 Requirement 都有 GIVEN/WHEN/THEN Scenario |
-| 3. 开发验证 | `tdd`（测试闭环）+ `diagnosing-bugs`（排障）；`poteto-mode` 仅作可选参考手册 | 阶段 2 的规格与验证命令 | 最小变更实现完成；项目 `## 验证命令` 原样执行全绿并贴出真实输出 |
+| 3. 开发验证 | `tdd`（测试闭环）+ `diagnosing-bugs`（排障）；`unslop` 仅作可选文本清理 | 阶段 2 的规格与验证命令 | 最小变更实现完成；项目 `## 验证命令` 原样执行全绿并贴出真实输出 |
 | 4. 决策沉淀 | `architecture-decision-records` + 本地 `docs/decisions/` | 阶段 1–3 的关键取舍 | 新增或更新 ADR，记录背景、决策、后果与验证方式 |
 | 5. 行为等价瘦身 | `code-refactoring` | 阶段 3 的可运行代码与验证结果 | 删除冗余/抽象/死代码后，原有行为与验证结果完全等价 |
 
@@ -52,8 +52,7 @@
 - 用 `tdd` 建立测试闭环：先写一条会失败的测试（红），再做最小实现使其通过（绿），最后才整理；测试通过公开接口断言行为，不测内部实现。
 - 测试变红、运行报错、依赖装不上时，用 `diagnosing-bugs`：先建可稳定复现的失败回路口（一条能在该 bug 上变红的命令），再二分 / 假设验证，最后修根因；没复现前禁止猜着改。
 - 验证必须针对真实产物：原样执行 `## 验证命令`，全绿并贴出最后输出，才可进入阶段 4；失败回到本阶段修复。
-- **`poteto-mode` 不是流程强制项**，只作可选参考手册。上游带 `disable-model-invocation: true`，OpenCode 默认不把它暴露给模型，只能由用户显式输入 `@poteto-mode` 加载。它引用的 `principle-*`、`architect`、`arena`、`figure-it-out` 等兄弟 skill 未随仓库同步，不要虚构或声称读过；`scripts/`、`references/bugbot-triage.md` 与 `babysit` / `shipping` / `eval` / `session-pickup` / `worktree-cleanup` 五个 playbook 已从本地剔除，不要引用 `scripts/watch-pr`、`scripts/worktree-audit.sh` 或这些 playbook 的命令。
-- `unslop` 同样带 `disable-model-invocation: true`：仅在用户显式 `@unslop` 时按它清理文本；不要声称已自动套用。
+- `unslop` 带 `disable-model-invocation: true`：仅在用户显式 `@unslop` 时按它清理文本；不要声称已自动套用。它未引用任何兄弟 skill，独立可用。
 - **分工约定**：`tdd` 负责测试写法，`diagnosing-bugs` 负责排错，`unslop` 可选管文本；`code-refactoring` 留到阶段 5 全绿后单独触发，只处理代码结构。
 
 ### 阶段 4：本地 ADR 沉淀

@@ -29,44 +29,8 @@
       }
     },
     {
-      "id": "poteto-mode",
-      "role": "primary",
-      "repo": "cursor/plugins",
-      "ref": "main",
-      "upstream_path": "pstack/skills/poteto-mode",
-      "local_path": "skills/poteto-mode",
-      "entrypoint": {
-        "mode": "upstream",
-        "source": "SKILL.md",
-        "target": "SKILL.md"
-      },
-      "dependencies": [
-        "unslop"
-      ],
-      "exclude": [
-        "scripts",
-        "references/bugbot-triage.md",
-        "playbooks/babysit.md",
-        "playbooks/eval.md",
-        "playbooks/session-pickup.md",
-        "playbooks/shipping.md",
-        "playbooks/worktree-cleanup.md"
-      ],
-      "note": "Optional reference only (not a pipeline stage). Upstream sets disable-model-invocation: true, so OpenCode hides it from the model unless the user loads it explicitly. Its principle-* and sibling skills (architect, arena, figure-it-out, etc.) are not synced; do not fabricate them. Cursor-only tooling excluded: scripts/ (bun watch-pr CLI), references/bugbot-triage.md, and the 5 playbooks that drive them.",
-      "lock": {
-        "commit_sha": "3f7f415a493a0d5d42c8a178469f0146e8e7f6a1",
-        "synced_at": "2026-12-26T07:48:59Z",
-        "files": 19,
-        "entrypoint_sha256": "7aa026dc1fad7db0ea1ff39171e6b768ee99d03a7f46d0b9cd38973511251d81",
-        "tree_sha256": "d4ef9bb882532f10d34302947b6b36825ca9573daa0312e9f81c3745a9b9b8f8"
-      }
-    },
-    {
       "id": "unslop",
-      "role": "dependency",
-      "dependency_of": [
-        "poteto-mode"
-      ],
+      "role": "primary",
       "repo": "cursor/plugins",
       "ref": "main",
       "upstream_path": "pstack/skills/unslop",
@@ -82,7 +46,8 @@
         "files": 1,
         "entrypoint_sha256": "2b823fd069e031c1420180be8e0d4f5e2fd25bf2c428049e5c835c59a489b5e0",
         "tree_sha256": "d436527dc423269a07775b663be0ab9b74f5af76f1fb66ea859d7bdee5d326a5"
-      }
+      },
+      "note": "Standalone optional text-cleanup skill (upstream sets disable-model-invocation: true, load explicitly with @unslop). No upstream siblings required."
     },
     {
       "id": "code-refactoring",
