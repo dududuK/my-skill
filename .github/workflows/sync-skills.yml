@@ -1,0 +1,141 @@
+name: Sync Skills
+
+on:
+  schedule:
+    - cron: "0 0 * * *" # UTC 00:00 daily
+  workflow_dispatch:
+    inputs:
+      skill:
+        description: "Single skill id (comma-separated allowed; blank = all)"
+        required: false
+        type: string
+      mode:
+        description: "Write strategy"
+        required: false
+        default: "auto-commit"
+        type: choice
+        options:
+          - auto-commit
+          - pr
+          - check
+
+# Least privilege by default. Write scopes are granted only in the job that needs them.
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-skills
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: inputs.mode == 'check'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check upstream drift (read-only)
+        env:
+          SKILL_INPUT: ${{ inputs.skill }}
+          GITHUB_TOKEN: ""
+        run: |
+          args=()
+          if [ -n "$SKILL_INPUT" ]; then
+            IFS=',' read -r -a ids <<< "$SKILL_INPUT"
+            for id in "${ids[@]}"; do
+              id="$(printf '%s' "$id" | tr -d '[:space:]')"
+              [ -n "$id" ] && args+=(--skill "$id")
+            done
+          fi
+          python scripts/sync_skills.py --check "${args[@]}"
+
+  commit:
+    if: github.event_name == 'schedule' || inputs.mode == 'auto-commit'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Sync declared skills
+        env:
+          SKILL_INPUT: ${{ inputs.skill }}
+          GITHUB_TOKEN: ""
+        run: |
+          args=()
+          if [ -n "$SKILL_INPUT" ]; then
+            IFS=',' read -r -a ids <<< "$SKILL_INPUT"
+            for id in "${ids[@]}"; do
+              id="$(printf '%s' "$id" | tr -d '[:space:]')"
+              [ -n "$id" ] && args+=(--skill "$id")
+            done
+          fi
+          python scripts/sync_skills.py "${args[@]}"
+      - name: Commit and push if changed
+        run: |
+          if git diff --quiet -- manifest.json SYNC_REPORT.md skills; then
+            echo "No upstream changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json SYNC_REPORT.md skills
+          git commit -m "chore(skills): sync upstream skills"
+          git push
+
+  pr:
+    if: inputs.mode == 'pr'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Sync declared skills
+        env:
+          SKILL_INPUT: ${{ inputs.skill }}
+          GITHUB_TOKEN: ""
+        run: |
+          args=()
+          if [ -n "$SKILL_INPUT" ]; then
+            IFS=',' read -r -a ids <<< "$SKILL_INPUT"
+            for id in "${ids[@]}"; do
+              id="$(printf '%s' "$id" | tr -d '[:space:]')"
+              [ -n "$id" ] && args+=(--skill "$id")
+            done
+          fi
+          python scripts/sync_skills.py "${args[@]}"
+      - name: Open pull request if changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- manifest.json SYNC_REPORT.md skills; then
+            echo "No upstream changes."
+            exit 0
+          fi
+          branch="sync-skills/$(date -u +%Y%m%d-%H%M%S)"
+          git checkout -b "$branch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json SYNC_REPORT.md skills
+          git commit -m "chore(skills): sync upstream skills"
+          git push -u origin "$branch"
+          gh pr create \
+            --base "${{ github.ref_name }}" \
+            --title "chore(skills): upstream sync $(date -u +%Y-%m-%d)" \
+            --body "Automated single-point skill sync. See SYNC_REPORT.md for committed SHAs and checksums."

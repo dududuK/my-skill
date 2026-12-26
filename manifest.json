@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "description": "Single-point skill sync manifest. Only paths declared in skills[] are fetched or written.",
+  "api_base": "https://api.github.com",
+  "raw_base": "https://raw.githubusercontent.com",
+  "skills": [
+    {
+      "id": "grilling",
+      "role": "primary",
+      "repo": "mattpocock/skills",
+      "ref": "main",
+      "upstream_path": "skills/productivity/grilling",
+      "local_path": "skills/grilling",
+      "entrypoint": {
+        "mode": "upstream",
+        "source": "SKILL.md",
+        "target": "SKILL.md"
+      },
+      "exclude": [
+        "agents/openai.yaml"
+      ],
+      "note": "grill-me is only a 157-byte stub delegating to grilling; sync grilling directly.",
+      "lock": {
+        "commit_sha": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+        "synced_at": "2026-12-26T07:13:00Z",
+        "files": 1,
+        "entrypoint_sha256": "f0596f6b01bf15857a2f237f1243cb70e38663d6bf44f13955c83fb0263ca5bb",
+        "tree_sha256": "82a181fda27bd3d248ccbda065e17333ae4666ff8326c9ac4b0561abcb9ce687"
+      }
+    },
+    {
+      "id": "poteto-mode",
+      "role": "primary",
+      "repo": "cursor/plugins",
+      "ref": "main",
+      "upstream_path": "pstack/skills/poteto-mode",
+      "local_path": "skills/poteto-mode",
+      "entrypoint": {
+        "mode": "upstream",
+        "source": "SKILL.md",
+        "target": "SKILL.md"
+      },
+      "dependencies": [
+        "poteto-help",
+        "unslop"
+      ],
+      "note": "Verified upstream path is pstack/skills/poteto-mode (no plugins/ prefix). Only minimal strong deps are synced; pstack-claude and principle-* bundles are excluded.",
+      "lock": {
+        "commit_sha": "3f7f415a493a0d5d42c8a178469f0146e8e7f6a1",
+        "synced_at": "2026-12-26T06:34:57Z",
+        "files": 41,
+        "entrypoint_sha256": "7aa026dc1fad7db0ea1ff39171e6b768ee99d03a7f46d0b9cd38973511251d81",
+        "tree_sha256": "03947bec67bf6a7b061f954dff6e41380090f6c8d85aab301ea097e540688ddf"
+      }
+    },
+    {
+      "id": "poteto-help",
+      "role": "dependency",
+      "dependency_of": [
+        "poteto-mode"
+      ],
+      "repo": "cursor/plugins",
+      "ref": "main",
+      "upstream_path": "pstack/skills/poteto-help",
+      "local_path": "skills/poteto-help",
+      "entrypoint": {
+        "mode": "upstream",
+        "source": "SKILL.md",
+        "target": "SKILL.md"
+      },
+      "lock": {
+        "commit_sha": "3f7f415a493a0d5d42c8a178469f0146e8e7f6a1",
+        "synced_at": "2026-12-26T06:35:00Z",
+        "files": 3,
+        "entrypoint_sha256": "6fe8944414549949da1f4ae23935c7b238a24c54a35b77314ce30d1a40614412",
+        "tree_sha256": "6668e215a2e0da37a31e7881074247cdce87b250df55c8d76472a185d901237a"
+      }
+    },
+    {
+      "id": "unslop",
+      "role": "dependency",
+      "dependency_of": [
+        "poteto-mode"
+      ],
+      "repo": "cursor/plugins",
+      "ref": "main",
+      "upstream_path": "pstack/skills/unslop",
+      "local_path": "skills/unslop",
+      "entrypoint": {
+        "mode": "upstream",
+        "source": "SKILL.md",
+        "target": "SKILL.md"
+      },
+      "lock": {
+        "commit_sha": "3f7f415a493a0d5d42c8a178469f0146e8e7f6a1",
+        "synced_at": "2026-12-26T06:35:00Z",
+        "files": 1,
+        "entrypoint_sha256": "2b823fd069e031c1420180be8e0d4f5e2fd25bf2c428049e5c835c59a489b5e0",
+        "tree_sha256": "d436527dc423269a07775b663be0ab9b74f5af76f1fb66ea859d7bdee5d326a5"
+      }
+    },
+    {
+      "id": "code-refactoring",
+      "role": "primary",
+      "repo": "wshobson/agents",
+      "ref": "main",
+      "upstream_path": "plugins/code-refactoring",
+      "local_path": "skills/code-refactoring",
+      "entrypoint": {
+        "mode": "adapt-command",
+        "source": "commands/refactor-clean.md",
+        "target": "SKILL.md"
+      },
+      "exclude": [],
+      "note": "Upstream has no SKILL.md (Claude Code plugin with commands/agents only). The sync script deterministically adapts commands/refactor-clean.md into SKILL.md and keeps full upstream plugin files for reference.",
+      "lock": {
+        "commit_sha": "6bd882757248cbe78282d8625b61fec169bf3045",
+        "synced_at": "2026-12-26T07:08:58Z",
+        "files": 7,
+        "entrypoint_sha256": "9a8593095d1f10bf69e0e54634fb12f59720ec25903ea6264263ca769267ab68",
+        "tree_sha256": "20f8e7242505fd6f5e96b49170c373a626b29a4f93f2287e46d88b0b1b723f66"
+      }
+    },
+    {
+      "id": "tdd",
+      "role": "primary",
+      "repo": "mattpocock/skills",
+      "ref": "main",
+      "upstream_path": "skills/engineering/tdd",
+      "local_path": "skills/tdd",
+      "entrypoint": {
+        "mode": "upstream",
+        "source": "SKILL.md",
+        "target": "SKILL.md"
+      },
+      "exclude": [
+        "agents/openai.yaml"
+      ],
+      "note": "Stage 3 test loop: red-green-refactor reference, behavioral tests via public interfaces.",
+      "lock": {
+        "commit_sha": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+        "synced_at": "2026-12-26T07:17:07Z",
+        "files": 1,
+        "entrypoint_sha256": "b180fc844c93498d5b159496f6b6a8c70c91fcf758119b3a1d3137d67c3c55de",
+        "tree_sha256": "d2330092250ad498afda19d03011e5d59f8320e937b98b7e5d1bbeb295d7a9cb"
+      }
+    },
+    {
+      "id": "architecture-decision-records",
+      "role": "primary",
+      "repo": "wshobson/agents",
+      "ref": "main",
+      "upstream_path": "plugins/documentation-generation/skills/architecture-decision-records",
+      "local_path": "skills/architecture-decision-records",
+      "entrypoint": {
+        "mode": "upstream",
+        "source": "SKILL.md",
+        "target": "SKILL.md"
+      },
+      "note": "Stage 4 ADR writing guidance; pairs with local docs/decisions/ template.",
+      "lock": {
+        "commit_sha": "6bd882757248cbe78282d8625b61fec169bf3045",
+        "synced_at": "2026-12-26T07:17:08Z",
+        "files": 1,
+        "entrypoint_sha256": "79059f17da8b20cdf27327f6de0ea005c73c2c442f48f70688abca4c77cb6f8f",
+        "tree_sha256": "b471e3bd897e9f39818f8b8c7f94564dcd44c053da4dde11189aa7b04628f51e"
+      }
+    }
+  ]
+}
