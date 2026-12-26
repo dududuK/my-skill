@@ -63,7 +63,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          persist-credentials: true
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -81,6 +81,8 @@ jobs:
             done
           fi
           python scripts/sync_skills.py "${args[@]}"
+      # persist-credentials: true is required for git push; checkout scopes its
+      # token to https://github.com only, so upstream API calls stay unauthenticated.
       - name: Commit and push if changed
         run: |
           if git diff --quiet -- manifest.json SYNC_REPORT.md skills; then
@@ -102,7 +104,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          persist-credentials: true
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
