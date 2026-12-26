@@ -1,6 +1,6 @@
 # Sync Report
 
-Generated at `2026-12-26T07:17:08Z` by `scripts/sync_skills.py`.
+Generated at `2026-12-26T07:35:37Z` by `scripts/sync_skills.py`.
 
 | Skill | Status | Upstream | Commit | Files | SKILL.md SHA-256 (short) |
 | --- | --- | --- | --- | ---: | --- |
@@ -9,5 +9,5 @@ Generated at `2026-12-26T07:17:08Z` by `scripts/sync_skills.py`.
 | `poteto-help` | unchanged | `cursor/plugins@main` | `3f7f415a493a` | 3 | `6fe894441454` |
 | `unslop` | unchanged | `cursor/plugins@main` | `3f7f415a493a` | 1 | `2b823fd069e0` |
 | `code-refactoring` | unchanged | `wshobson/agents@main` | `6bd882757248` | 7 | `9a8593095d1f` |
-| `tdd` | added | `mattpocock/skills@main` | `688f28b1fffc` | 1 | `b180fc844c93` |
-| `architecture-decision-records` | added | `wshobson/agents@main` | `6bd882757248` | 1 | `79059f17da8b` |
+| `tdd` | updated | `mattpocock/skills@main` | `688f28b1fffc` | 3 | `b180fc844c93` |
+| `architecture-decision-records` | updated | `wshobson/agents@main` | `6bd882757248` | 3 | `79059f17da8b` |

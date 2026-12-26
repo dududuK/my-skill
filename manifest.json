@@ -139,10 +139,10 @@
       "note": "Stage 3 test loop: red-green-refactor reference, behavioral tests via public interfaces.",
       "lock": {
         "commit_sha": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
-        "synced_at": "2026-12-26T07:17:07Z",
-        "files": 1,
+        "synced_at": "2026-12-26T07:35:37Z",
+        "files": 3,
         "entrypoint_sha256": "b180fc844c93498d5b159496f6b6a8c70c91fcf758119b3a1d3137d67c3c55de",
-        "tree_sha256": "d2330092250ad498afda19d03011e5d59f8320e937b98b7e5d1bbeb295d7a9cb"
+        "tree_sha256": "3729ef8277364d4d1303e4f286d8ad821e894912de75cadb9b45a206bdb4d814"
       }
     },
     {
@@ -160,10 +160,10 @@
       "note": "Stage 4 ADR writing guidance; pairs with local docs/decisions/ template.",
       "lock": {
         "commit_sha": "6bd882757248cbe78282d8625b61fec169bf3045",
-        "synced_at": "2026-12-26T07:17:08Z",
-        "files": 1,
+        "synced_at": "2026-12-26T07:35:37Z",
+        "files": 3,
         "entrypoint_sha256": "79059f17da8b20cdf27327f6de0ea005c73c2c442f48f70688abca4c77cb6f8f",
-        "tree_sha256": "b471e3bd897e9f39818f8b8c7f94564dcd44c053da4dde11189aa7b04628f51e"
+        "tree_sha256": "39758af1e9db11a704f2c34bf19a16914911d244c3c48bf70899c39ec0ca76e9"
       }
     }
   ]
