@@ -22,14 +22,14 @@ cp -r <本仓库>/templates/project/scripts/. ./scripts/
 #    unslop 仅作可选文本清理，需显式 @unslop 加载
 
 # 3. 验证安装是否到位
-ls .opencode/skills/*/SKILL.md    # 应看到 8 个 SKILL.md
+ls .opencode/skills/*/SKILL.md    # 应看到 14 个 SKILL.md
 python scripts/spec_archive.py check
 python scripts/adr_index.py --check   # 应输出 ADR index OK (0 entries)；之后每次新增 ADR 重跑 adr_index.py
 ```
 
 Windows PowerShell 见下方「本地初始化」。**只有维护上游清单时才需要运行 `scripts/sync_skills.py`。**
 
-仅从三个上游仓库**单点拉取指定 Skill 子目录**，不整库镜像、不做全量软链。每日自动同步，产出标准 `SKILL.md` 目录结构（可直接放入 OpenCode 的 `.opencode/skills/`，同样适配 Codex / Claude Code 等）。
+仅从四个上游仓库**单点拉取指定 Skill 子目录**，不整库镜像、不做全量软链。每日自动同步，产出标准 `SKILL.md` 目录结构（可直接放入 OpenCode 的 `.opencode/skills/`，同样适配 Codex / Claude Code 等）。
 
 | Skill | 上游 | 实测上游子路径 | 本地输出 |
 | --- | --- | --- | --- |
@@ -41,6 +41,14 @@ Windows PowerShell 见下方「本地初始化」。**只有维护上游清单�
 | `diagnosing-bugs` | `mattpocock/skills@main` | `skills/engineering/diagnosing-bugs` | `skills/diagnosing-bugs/SKILL.md` |
 | `architecture-decision-records` | `wshobson/agents@main` | `plugins/documentation-generation/skills/architecture-decision-records` | `skills/architecture-decision-records/SKILL.md` |
 | `code-refactoring` | `wshobson/agents@main` | `plugins/code-refactoring` | `skills/code-refactoring/SKILL.md`（由 `commands/refactor-clean.md` 确定性适配）+ 完整上游插件文件 |
+| `ponytail` | `DietrichGebert/ponytail@main` | `skills/ponytail` | `skills/ponytail/SKILL.md`（懒惰资深开发：最小改动解决问题；lite / full / ultra） |
+| `ponytail-review` | `DietrichGebert/ponytail@main` | `skills/ponytail-review` | `skills/ponytail-review/SKILL.md`（改动审查：正确 / 安全 / 负载 / 测试 / 性能 / 精简） |
+| `ponytail-audit` | `DietrichGebert/ponytail@main` | `skills/ponytail-audit` | `skills/ponytail-audit/SKILL.md`（全仓审查，按优先级排序，只读报告） |
+| `ponytail-debt` | `DietrichGebert/ponytail@main` | `skills/ponytail-debt` | `skills/ponytail-debt/SKILL.md`（收集 `shortcut:` 注释为债务台账） |
+| `ponytail-gain` | `DietrichGebert/ponytail@main` | `skills/ponytail-gain` | `skills/ponytail-gain/SKILL.md`（展示基准测试量化收益） |
+| `ponytail-task-to-pr` | `DietrichGebert/ponytail@main` | `skills/ponytail-task-to-pr` | `skills/ponytail-task-to-pr/SKILL.md`（任务到 PR + 多轮审查；`disable-model-invocation: true`，仅显式调用） |
+
+`ponytail-help` 未纳入：它只是命令速查卡，内容重复 `ponytail/SKILL.md` 与 README，且含 Claude Code 插件专属说明。
 
 记忆层不接入付费 Hindsight，也不在仓库中引入外部记忆服务；决策统一使用项目本地 `docs/decisions/`（ADR），并由 `scripts/adr_index.py` 把索引直接嵌进项目根 `AGENTS.md`（所有读取 `AGENTS.md` 的工具都可见，不需要 `opencode.json` 或任何工具专属配置；详见「本地规格与决策工具」一节），规范见 [`templates/project/AGENTS.md`](templates/project/AGENTS.md)。
 
@@ -61,7 +69,8 @@ Windows PowerShell 见下方「本地初始化」。**只有维护上游清单�
 │   ├── 0005-remove-poteto-mode.md          # 移除 poteto-mode，消除结构性断链
 │   ├── 0006-local-spec-lifecycle-and-adr-index.md  # 补齐规格增量归档与 ADR 常驻索引
 │   ├── 0007-generic-adr-index-in-agents-md.md      # 删除 opencode.json，ADR 索引内嵌 AGENTS.md
-│   └── 0008-add-codebase-design-and-code-review.md # 补齐 tdd 引用的 codebase-design / code-review
+│   ├── 0008-add-codebase-design-and-code-review.md # 补齐 tdd 引用的 codebase-design / code-review
+│   └── 0009-add-ponytail.md                 # 加入 ponytail 及其命令 Skills
 ├── scripts/sync_skills.py                  # 单文件、仅 Python 标准库
 ├── templates/project/                       # 复制到目标项目的通用模板（不绑定任何工具）
 │   ├── AGENTS.md                           # 五阶段闸门 + 本地 ADR 规范 + 内嵌 ADR 索引区块
@@ -80,7 +89,13 @@ Windows PowerShell 见下方「本地初始化」。**只有维护上游清单�
     ├── diagnosing-bugs/
     ├── unslop/                             # 可选文本清理（需 @unslop 显式加载）
     ├── architecture-decision-records/
-    └── code-refactoring/
+    ├── code-refactoring/
+    ├── ponytail/                             # 懒惰资深开发：最小改动（lite / full / ultra）
+    ├── ponytail-review/                      # 改动审查（只读）
+    ├── ponytail-audit/                       # 全仓审查（只读）
+    ├── ponytail-debt/                        # shortcut: 债务台账
+    ├── ponytail-gain/                        # 基准收益展示
+    └── ponytail-task-to-pr/                  # 任务到 PR（需显式调用）
 ```
 
 ## manifest.json 字段
@@ -148,7 +163,7 @@ ADR 的「常驻召回」：索引由 `adr_index.py` 生成并直接嵌在 `AGEN
 
 - 定时：`schedule` 每天 UTC 00:00 运行一次（默认 `auto-commit`，有变更才提交）。
 - 手动：`workflow_dispatch` 支持两个输入：
-  - `skill`：单个 skill id，多个用逗号分隔；留空表示全量（当前 8 个条目；`tdd` 依赖 `codebase-design` 与 `code-review`，`--skill tdd` 会连带同步）。
+  - `skill`：单个 skill id，多个用逗号分隔；留空表示全量（当前 14 个条目；`tdd` 依赖 `codebase-design` 与 `code-review`，`--skill tdd` 会连带同步）。
   - `mode`：`auto-commit`（默认）、`pr`（创建 PR，需在仓库 Settings → Actions 允许 Actions 创建 PR）、`check`（只读检查上游是否有新 commit，不写入）。
 - 权限：顶层与 `check` 作业仅 `contents: read`；`contents: write` 仅授予 `commit` / `pr` 作业；`pull-requests: write` 仅授予 `pr` 作业。
 - 密钥：不硬编码任何第三方密钥；同步上游走公开 API，Workflow 显式清空 `GITHUB_TOKEN` 以免把仓库 token 发往第三方 API。本地如遇限流，可临时设置 `GITHUB_TOKEN` 环境变量提高配额。
@@ -187,8 +202,9 @@ ADR 的「常驻召回」：索引由 `adr_index.py` 生成并直接嵌在 `AGEN
 
 ## 首次跑通验收检查项
 
-- [ ] `python scripts/sync_skills.py` 退出码为 0，八个 skill 均输出 `added` / `updated`。
+- [ ] `python scripts/sync_skills.py` 退出码为 0，十四个 skill 均输出 `added` / `updated`。
 - [ ] `skills/grilling/SKILL.md`、`skills/tdd/SKILL.md`、`skills/codebase-design/SKILL.md`、`skills/code-review/SKILL.md`、`skills/diagnosing-bugs/SKILL.md`、`skills/architecture-decision-records/SKILL.md`、`skills/code-refactoring/SKILL.md` 均存在且非空；`skills/tdd/` 含 `tests.md`、`mocking.md`，`skills/codebase-design/` 含 `DEEPENING.md`、`DESIGN-IT-TWICE.md`，`skills/architecture-decision-records/` 含 `references/`；可选文本清理 `unslop` 已落盘。
+- [ ] `skills/ponytail/SKILL.md`、`skills/ponytail-review/SKILL.md`、`skills/ponytail-audit/SKILL.md`、`skills/ponytail-debt/SKILL.md`、`skills/ponytail-gain/SKILL.md`、`skills/ponytail-task-to-pr/SKILL.md` 均存在且非空。
 - [ ] `manifest.json` 每个条目的 `lock` 均含 40 位 `commit_sha` 与 `entrypoint_sha256`、`tree_sha256`。
 - [ ] `SYNC_REPORT.md` 列出全部条目的 commit、文件数与摘要；Step Summary 在 Actions 页面可见。
 - [ ] 再次运行 `python scripts/sync_skills.py` 输出 `changed=0`；`--check` 退出码为 0。

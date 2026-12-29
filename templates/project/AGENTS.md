@@ -36,7 +36,7 @@
 | --- | --- | --- | --- |
 | 1. 澄清 | `grilling` | 目标、约束、模糊需求 | 设计树 frontier 为空，关键决策已由用户确认，无静默假设 |
 | 2. 规格 | `docs/changes/` 模板 + `scripts/spec_archive.py`（无 CLI） | 阶段 1 的确认结论 | `docs/changes/<name>/` 三件套落盘，`python scripts/spec_archive.py check` 退出码 0；每条 Requirement 都有 GIVEN/WHEN/THEN Scenario |
-| 3. 开发验证 | `tdd`（测试闭环；接口存疑时查 `codebase-design`）+ `diagnosing-bugs`（排障）；`unslop` 仅作可选文本清理 | 阶段 2 的规格与验证命令 | 最小变更实现完成；项目 `## 验证命令` 原样执行全绿并贴出真实输出 |
+| 3. 开发验证 | `tdd`（测试闭环；接口存疑时查 `codebase-design`）+ `diagnosing-bugs`（排障）+ `ponytail`（可选：最小完整改动）；`unslop` 仅作可选文本清理 | 阶段 2 的规格与验证命令 | 最小变更实现完成；项目 `## 验证命令` 原样执行全绿并贴出真实输出 |
 | 4. 决策沉淀 | `architecture-decision-records` + `docs/decisions/` + `scripts/adr_index.py` | 阶段 1–3 的关键取舍 | 新增或更新 ADR（含 frontmatter），`python scripts/adr_index.py --check` 退出码 0 |
 | 5. 行为等价瘦身 | `code-refactoring`（可选先跑 `code-review` 双轴审查） | 阶段 3 的可运行代码与验证结果 | 删除冗余/抽象/死代码后，原有行为与验证结果完全等价；`python scripts/spec_archive.py archive <name>` 合并 delta 并归档，`check --strict` 退出码 0 |
 
@@ -62,8 +62,10 @@
 - 接口形状本身存疑（模块该多深、接缝放哪、接口该暴露什么）时，按 `tdd` 指引加载 `codebase-design` 的词汇（module / interface / depth / seam / adapter / leverage / locality）；它是参考字典，不是要跑一遍的流程。
 - 测试变红、运行报错、依赖装不上时，用 `diagnosing-bugs`：先建可稳定复现的失败回路口（一条能在该 bug 上变红的命令），再二分 / 假设验证，最后修根因；没复现前禁止猜着改。
 - 验证必须针对真实产物：原样执行 `## 验证命令`，全绿并贴出最后输出，才可进入阶段 4；失败回到本阶段修复。
+- `ponytail`（可选，不改变闸门）：需要“最小完整改动 / 少写代码”时加载；先读清改动范围，再按阶梯选最简可行方案；不得削减信任边界校验、错误处理、安全、无障碍与测试；有已知上限的捷径写 `shortcut: <上限>, <何时升级>`。
+- `ponytail-review`（改动只读审查）、`ponytail-audit`（全仓只读审查）、`ponytail-debt`（收集 `shortcut:` 注释台账）、`ponytail-gain`（收益展示）均可按需调用；`ponytail-task-to-pr` 会推送 GitHub、创建 PR 并多轮评审，仅在用户显式点名时运行，不纳入五阶段闸门。
 - `unslop` 带 `disable-model-invocation: true`：仅在用户显式 `@unslop` 时按它清理文本；不要声称已自动套用。它未引用任何兄弟 skill，独立可用。
-- **分工约定**：`tdd` 负责测试写法（接口形状存疑时查 `codebase-design`），`diagnosing-bugs` 负责排错，`unslop` 可选管文本；`code-review` 可选做只读的「标准 + 规格」双轴审查；`code-refactoring` 留到阶段 5 全绿后单独触发，只处理代码结构。
+- **分工约定**：`tdd` 负责测试写法（接口形状存疑时查 `codebase-design`），`diagnosing-bugs` 负责排错，`ponytail` 可选负责最小完整改动，`unslop` 可选管文本；`code-review` 可选做只读的「标准 + 规格」双轴审查；`code-refactoring` 留到阶段 5 全绿后单独触发，只处理代码结构。
 
 ### 阶段 4：本地 ADR 沉淀
 
@@ -76,6 +78,7 @@
 ### 阶段 5：`code-refactoring` 行为等价瘦身
 
 - 仅在阶段 3 验证全绿后**单独触发** `code-refactoring`；文本清理只在用户显式 `@unslop` 时进行，不在此处连跑。
+- 瘦身前可选跑 `ponytail-review`（仅看当前改动）或 `ponytail-audit`（全仓）做只读质量审查；`ponytail-debt` 用于汇总遗留 `shortcut:`；`ponytail-gain` 仅展示基准数字。
 - 可选：瘦身前用 `code-review` 从 Standards（是否符合仓库规范）与 Spec（是否匹配 `docs/specs/` 或本期 delta）两轴做只读审查，发现的问题回阶段 2/3 修正；它不替代本阶段的瘦身。
 - 使用 `code-refactoring` 检查代码异味、重复、过度设计与死代码。
 - 只做行为等价的删减与整理；每轮删减后重跑 `## 验证命令`，确认行为不变。
