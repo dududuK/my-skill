@@ -146,7 +146,7 @@ def render_block(entries):
 def replace_block(text, block):
     if text.count(START) != 1 or text.count(END) != 1:
         raise AdrError(
-            "AGENTS.md: expected exactly one %s and one %s (copy the section from templates/project/AGENTS.md)"
+            "AGENTS.md: expected exactly one %s and one %s (copy the section from deploy/AGENTS.md)"
             % (START, END))
     start = text.index(START)
     end = text.index(END)
@@ -162,7 +162,7 @@ def cmd_build(check_only):
             print("ERROR: %s" % error, file=sys.stderr)
         return 1
     if not os.path.isfile(AGENTS):
-        print("ERROR: AGENTS.md not found at project root; copy templates/project/AGENTS.md first", file=sys.stderr)
+        print("ERROR: AGENTS.md not found at project root; copy deploy/AGENTS.md first", file=sys.stderr)
         return 1
     current = read_text(AGENTS)
     updated = replace_block(current, render_block(entries))

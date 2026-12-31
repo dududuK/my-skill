@@ -10,7 +10,7 @@
       "repo": "mattpocock/skills",
       "ref": "main",
       "upstream_path": "skills/productivity/grilling",
-      "local_path": "skills/grilling",
+      "local_path": "deploy/skills/grilling",
       "entrypoint": {
         "mode": "upstream",
         "source": "SKILL.md",
@@ -34,7 +34,7 @@
       "repo": "cursor/plugins",
       "ref": "main",
       "upstream_path": "pstack/skills/unslop",
-      "local_path": "skills/unslop",
+      "local_path": "deploy/skills/unslop",
       "entrypoint": {
         "mode": "upstream",
         "source": "SKILL.md",
@@ -55,7 +55,7 @@
       "repo": "wshobson/agents",
       "ref": "main",
       "upstream_path": "plugins/code-refactoring",
-      "local_path": "skills/code-refactoring",
+      "local_path": "deploy/skills/code-refactoring",
       "entrypoint": {
         "mode": "adapt-command",
         "source": "commands/refactor-clean.md",
@@ -77,7 +77,7 @@
       "repo": "mattpocock/skills",
       "ref": "main",
       "upstream_path": "skills/engineering/tdd",
-      "local_path": "skills/tdd",
+      "local_path": "deploy/skills/tdd",
       "entrypoint": {
         "mode": "upstream",
         "source": "SKILL.md",
@@ -108,7 +108,7 @@
       "repo": "mattpocock/skills",
       "ref": "main",
       "upstream_path": "skills/engineering/codebase-design",
-      "local_path": "skills/codebase-design",
+      "local_path": "deploy/skills/codebase-design",
       "entrypoint": {
         "mode": "upstream",
         "source": "SKILL.md",
@@ -135,7 +135,7 @@
       "repo": "mattpocock/skills",
       "ref": "main",
       "upstream_path": "skills/engineering/code-review",
-      "local_path": "skills/code-review",
+      "local_path": "deploy/skills/code-review",
       "entrypoint": {
         "mode": "upstream",
         "source": "SKILL.md",
@@ -159,7 +159,7 @@
       "repo": "wshobson/agents",
       "ref": "main",
       "upstream_path": "plugins/documentation-generation/skills/architecture-decision-records",
-      "local_path": "skills/architecture-decision-records",
+      "local_path": "deploy/skills/architecture-decision-records",
       "entrypoint": {
         "mode": "upstream",
         "source": "SKILL.md",
@@ -180,7 +180,7 @@
       "repo": "mattpocock/skills",
       "ref": "main",
       "upstream_path": "skills/engineering/diagnosing-bugs",
-      "local_path": "skills/diagnosing-bugs",
+      "local_path": "deploy/skills/diagnosing-bugs",
       "entrypoint": {
         "mode": "upstream",
         "source": "SKILL.md",
@@ -204,7 +204,7 @@
       "repo": "DietrichGebert/ponytail",
       "ref": "main",
       "upstream_path": "skills/ponytail",
-      "local_path": "skills/ponytail",
+      "local_path": "deploy/skills/ponytail",
       "entrypoint": {
         "mode": "upstream",
         "source": "SKILL.md",
@@ -225,7 +225,7 @@
       "repo": "DietrichGebert/ponytail",
       "ref": "main",
       "upstream_path": "skills/ponytail-review",
-      "local_path": "skills/ponytail-review",
+      "local_path": "deploy/skills/ponytail-review",
       "entrypoint": {
         "mode": "upstream",
         "source": "SKILL.md",
@@ -246,7 +246,7 @@
       "repo": "DietrichGebert/ponytail",
       "ref": "main",
       "upstream_path": "skills/ponytail-audit",
-      "local_path": "skills/ponytail-audit",
+      "local_path": "deploy/skills/ponytail-audit",
       "entrypoint": {
         "mode": "upstream",
         "source": "SKILL.md",
@@ -267,7 +267,7 @@
       "repo": "DietrichGebert/ponytail",
       "ref": "main",
       "upstream_path": "skills/ponytail-debt",
-      "local_path": "skills/ponytail-debt",
+      "local_path": "deploy/skills/ponytail-debt",
       "entrypoint": {
         "mode": "upstream",
         "source": "SKILL.md",
@@ -288,7 +288,7 @@
       "repo": "DietrichGebert/ponytail",
       "ref": "main",
       "upstream_path": "skills/ponytail-gain",
-      "local_path": "skills/ponytail-gain",
+      "local_path": "deploy/skills/ponytail-gain",
       "entrypoint": {
         "mode": "upstream",
         "source": "SKILL.md",
@@ -309,7 +309,7 @@
       "repo": "DietrichGebert/ponytail",
       "ref": "main",
       "upstream_path": "skills/ponytail-task-to-pr",
-      "local_path": "skills/ponytail-task-to-pr",
+      "local_path": "deploy/skills/ponytail-task-to-pr",
       "entrypoint": {
         "mode": "upstream",
         "source": "SKILL.md",

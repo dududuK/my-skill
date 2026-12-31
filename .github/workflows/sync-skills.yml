@@ -85,13 +85,13 @@ jobs:
       # token to https://github.com only, so upstream API calls stay unauthenticated.
       - name: Commit and push if changed
         run: |
-          if git diff --quiet -- manifest.json SYNC_REPORT.md skills; then
+          if git diff --quiet -- manifest.json SYNC_REPORT.md deploy/skills; then
             echo "No upstream changes."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add manifest.json SYNC_REPORT.md skills
+          git add manifest.json SYNC_REPORT.md deploy/skills
           git commit -m "chore(skills): sync upstream skills"
           git push
 
@@ -126,7 +126,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet -- manifest.json SYNC_REPORT.md skills; then
+          if git diff --quiet -- manifest.json SYNC_REPORT.md deploy/skills; then
             echo "No upstream changes."
             exit 0
           fi
@@ -134,7 +134,7 @@ jobs:
           git checkout -b "$branch"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add manifest.json SYNC_REPORT.md skills
+          git add manifest.json SYNC_REPORT.md deploy/skills
           git commit -m "chore(skills): sync upstream skills"
           git push -u origin "$branch"
           gh pr create \
