@@ -1,11 +1,11 @@
 # Sync Report
 
-Generated at `2026-12-31T05:14:38Z` by `scripts/sync_skills.py`.
+Generated at `2027-01-01T05:38:20Z` by `scripts/sync_skills.py`.
 
 | Skill | Status | Upstream | Commit | Files | SKILL.md SHA-256 (short) |
 | --- | --- | --- | --- | ---: | --- |
 | `grilling` | unchanged | `mattpocock/skills@main` | `558baad362af` | 1 | `f0596f6b01bf` |
-| `unslop` | unchanged | `cursor/plugins@main` | `af458a9b16b3` | 1 | `2b823fd069e0` |
+| `unslop` | unchanged | `cursor/plugins@main` | `6806285baa69` | 1 | `2b823fd069e0` |
 | `code-refactoring` | unchanged | `wshobson/agents@main` | `6bd882757248` | 7 | `9a8593095d1f` |
 | `tdd` | unchanged | `mattpocock/skills@main` | `558baad362af` | 3 | `b180fc844c93` |
 | `codebase-design` | unchanged | `mattpocock/skills@main` | `558baad362af` | 3 | `2c20617f87ec` |
